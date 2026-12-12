@@ -59,3 +59,19 @@ func TestEvidenceForWebKeepsOnlyTheRequest(t *testing.T) {
 		t.Errorf("got  %s\nwant %s", got, want)
 	}
 }
+
+func TestEvidenceHidesServerAddressAsHost(t *testing.T) {
+	for _, host := range []string{"192.0.2.1", "192.0.2.1:80", "[2001:db8::1]:443", "2001:db8::1"} {
+		line := `{"RequestHost":"` + host + `","RequestMethod":"GET","RequestPath":"/boaform/admin/login.asp?u=198.51.100.9","DownstreamStatus":301,` +
+			`"StartUTC":"2026-12-12T06:27:31Z","ClientHost":"203.0.113.77","request_User-Agent":"Mozilla/5.0"}`
+		got := Evidence(line)
+		for _, leak := range []string{"192.0.2.1", "2001:db8::1", "198.51.100.9", "203.0.113.77"} {
+			if strings.Contains(got, leak) {
+				t.Errorf("host %s: %q still in %q", host, leak, got)
+			}
+		}
+		if !strings.Contains(got, "GET [server]/boaform") {
+			t.Errorf("host %s: got %q", host, got)
+		}
+	}
+}

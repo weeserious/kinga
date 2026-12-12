@@ -94,5 +94,17 @@ func Evidence(line string) string {
 	if len(r.UA) > 80 {
 		r.UA = r.UA[:80] + "…"
 	}
-	return fmt.Sprintf("%s  %s %s%s -> %d  from %s  %q", r.Start, r.Method, r.Host, r.Path, r.Status, MaskIP(from), r.UA)
+	return MaskLine(fmt.Sprintf("%s  %s %s%s -> %d  from %s  %q", r.Start, r.Method, hostName(r.Host), r.Path, r.Status, MaskIP(from), r.UA))
+}
+
+func hostName(h string) string {
+	bare := h
+	if ap, err := netip.ParseAddrPort(h); err == nil {
+		bare = ap.Addr().String()
+	}
+	bare = strings.TrimSuffix(strings.TrimPrefix(bare, "["), "]")
+	if _, err := netip.ParseAddr(bare); err == nil {
+		return "[server]"
+	}
+	return h
 }
