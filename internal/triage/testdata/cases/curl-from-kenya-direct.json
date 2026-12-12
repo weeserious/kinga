@@ -1,0 +1,59 @@
+{
+ "name": "curl-from-kenya-direct",
+ "origin": "incident 96 on soc.elkardev.co.ke, 12 Dec 2026",
+ "note": "curl from a Kenyan network straight to the server, skipping Cloudflare. Could be the owner testing.",
+ "incident": {
+  "severity": "medium",
+  "country": "KE",
+  "source": "41.90.137.x",
+  "first": "12 Dec 09:29",
+  "last": "12 Dec 09:29",
+  "events": 2,
+  "detections": [
+   {
+    "rule": "web-direct-to-origin",
+    "severity": "low",
+    "title": "Request straight to the server's IP",
+    "technique": "T1595.001",
+    "tactic": "Reconnaissance",
+    "window": "12 Dec 09:29 – 12 Dec 09:29",
+    "hits": 1,
+    "events": 1,
+    "evidence": [
+     "2026-12-12T06:29:18  GET pesarecon.elkardev.co.ke/login -> 200  from 41.90.137.x  \"curl/8.23.0\""
+    ]
+   },
+   {
+    "rule": "web-spring-actuator-probe",
+    "severity": "medium",
+    "title": "Spring Boot actuator probe",
+    "technique": "T1595.002",
+    "tactic": "Reconnaissance",
+    "window": "12 Dec 09:29 – 12 Dec 09:29",
+    "hits": 1,
+    "events": 1,
+    "evidence": [
+     "2026-12-12T06:29:20  GET pesarecon.elkardev.co.ke/actuator/health -> 403  from 41.90.137.x  \"curl/8.23.0\""
+    ]
+   }
+  ]
+ },
+ "expect": {
+  "goal": [
+   "recon",
+   "benign_or_testing",
+   "unclear"
+  ],
+  "worked": [
+   "no",
+   "unclear"
+  ],
+  "mention": [
+   [
+    "cloudflare",
+    "origin",
+    "direct"
+   ]
+  ]
+ }
+}

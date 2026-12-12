@@ -1,0 +1,41 @@
+{
+ "name": "etcd-2379-again",
+ "origin": "incident 75 on soc.elkardev.co.ke, 12 Dec 2026",
+ "note": "Second etcd probe from another network.",
+ "incident": {
+  "severity": "medium",
+  "country": "NL",
+  "source": "45.156.128.x",
+  "first": "12 Dec 07:32",
+  "last": "12 Dec 07:32",
+  "events": 1,
+  "detections": [
+   {
+    "rule": "container-api-probe",
+    "severity": "medium",
+    "title": "Container platform probe",
+    "technique": "T1613",
+    "tactic": "Discovery",
+    "window": "12 Dec 07:32 – 12 Dec 07:32",
+    "hits": 1,
+    "events": 1,
+    "evidence": [
+     "2026-12-12T05:32:15.727293+01:00 vmi3836826 kernel: [UFW BLOCK] IN=eth0 OUT= MAC=[hidden] SRC=45.156.128.x DST=[server] LEN=40 TOS=0x00 PREC=0x00 TTL=245 ID=8769 PROTO=TCP SPT=32004 DPT=2379 WINDOW=1024 RES=0x00 SYN URGP=0"
+    ]
+   }
+  ]
+ },
+ "expect": {
+  "goal": [
+   "recon"
+  ],
+  "worked": [
+   "no"
+  ],
+  "mention": [
+   [
+    "etcd"
+   ]
+  ]
+ }
+}

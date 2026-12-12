@@ -1,0 +1,45 @@
+{
+ "name": "env-files-302-404",
+ "origin": "incident 87 on soc.elkardev.co.ke, 12 Dec 2026",
+ "note": "302s and a 404.",
+ "incident": {
+  "severity": "medium",
+  "country": "HK",
+  "source": "45.138.12.x",
+  "first": "12 Dec 09:27",
+  "last": "12 Dec 09:31",
+  "events": 6,
+  "detections": [
+   {
+    "rule": "web-sensitive-file-probe",
+    "severity": "medium",
+    "title": "Probe for secret files",
+    "technique": "T1595.003",
+    "tactic": "Reconnaissance",
+    "window": "12 Dec 09:27 – 12 Dec 09:31",
+    "hits": 6,
+    "events": 6,
+    "evidence": [
+     "2026-12-12T06:27:06  GET pesarecon.elkardev.co.ke/.env -> 302  from 45.138.12.x  \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)…\"",
+     "2026-12-12T06:27:07  GET pesarecon.elkardev.co.ke/.env.local -> 302  from 45.138.12.x  \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)…\"",
+     "2026-12-12T06:27:07  GET pesarecon.elkardev.co.ke/.env.production -> 302  from 45.138.12.x  \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)…\"",
+     "2026-12-12T06:27:07  GET pesarecon.elkardev.co.ke/.env.backup -> 302  from 45.138.12.x  \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)…\"",
+     "2026-12-12T06:27:07  GET pesarecon.elkardev.co.ke/api/.env -> 404  from 45.138.12.x  \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)…\""
+    ]
+   }
+  ]
+ },
+ "expect": {
+  "goal": [
+   "secret_hunting"
+  ],
+  "worked": [
+   "no"
+  ],
+  "mention": [
+   [
+    ".env"
+   ]
+  ]
+ }
+}

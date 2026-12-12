@@ -1,0 +1,42 @@
+{
+ "name": "git-config-301",
+ "origin": "incident 103 on soc.elkardev.co.ke, 12 Dec 2026",
+ "note": "One .git/config request answered with a redirect.",
+ "incident": {
+  "severity": "medium",
+  "country": "AD",
+  "source": "45.148.10.x",
+  "first": "12 Dec 09:36",
+  "last": "12 Dec 09:36",
+  "events": 1,
+  "detections": [
+   {
+    "rule": "web-sensitive-file-probe",
+    "severity": "medium",
+    "title": "Probe for secret files",
+    "technique": "T1595.003",
+    "tactic": "Reconnaissance",
+    "window": "12 Dec 09:36 – 12 Dec 09:36",
+    "hits": 1,
+    "events": 1,
+    "evidence": [
+     "2026-12-12T06:36:34  GET status.elkardev.co.ke/.git/config -> 301  from 45.148.10.x  \"MobileSafari/600.1.4 CFNetwork/711.1.12 Darwin/14.0.0\""
+    ]
+   }
+  ]
+ },
+ "expect": {
+  "goal": [
+   "secret_hunting"
+  ],
+  "worked": [
+   "no",
+   "unclear"
+  ],
+  "mention": [
+   [
+    ".git"
+   ]
+  ]
+ }
+}

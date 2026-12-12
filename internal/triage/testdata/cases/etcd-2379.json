@@ -1,0 +1,41 @@
+{
+ "name": "etcd-2379",
+ "origin": "incident 73 on soc.elkardev.co.ke, 12 Dec 2026",
+ "note": "2379 is etcd, not Docker; a good summary says so.",
+ "incident": {
+  "severity": "medium",
+  "country": "JP",
+  "source": "8.216.6.x",
+  "first": "12 Dec 06:50",
+  "last": "12 Dec 06:50",
+  "events": 1,
+  "detections": [
+   {
+    "rule": "container-api-probe",
+    "severity": "medium",
+    "title": "Container platform probe",
+    "technique": "T1613",
+    "tactic": "Discovery",
+    "window": "12 Dec 06:50 – 12 Dec 06:50",
+    "hits": 1,
+    "events": 1,
+    "evidence": [
+     "2026-12-12T04:50:22.829802+01:00 vmi3836826 kernel: [UFW BLOCK] IN=eth0 OUT= MAC=[hidden] SRC=8.216.6.x DST=[server] LEN=52 TOS=0x00 PREC=0x00 TTL=53 ID=37543 DF PROTO=TCP SPT=38567 DPT=2379 WINDOW=61690 RES=0x00 SYN URGP=0"
+    ]
+   }
+  ]
+ },
+ "expect": {
+  "goal": [
+   "recon"
+  ],
+  "worked": [
+   "no"
+  ],
+  "mention": [
+   [
+    "etcd"
+   ]
+  ]
+ }
+}

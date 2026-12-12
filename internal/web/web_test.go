@@ -71,6 +71,25 @@ func TestPages(t *testing.T) {
 	if code != 200 || !strings.Contains(body, "DST=[server]") || strings.Contains(body, "192.0.2.1") {
 		t.Errorf("incident 1: %d, server address should be hidden", code)
 	}
+	if strings.Contains(body, "AI summary") {
+		t.Error("incident 1: summary shown before there is one")
+	}
+	summary := `{"summary":"Scanned ports <script>x</script>","goal":"recon","worked":"no","worked_reason":"All dropped.","next_steps":["Nothing to do."]}`
+	for _, id := range []int64{1, 2} {
+		if err := st.SaveTriage(ctx, store.Triage{IncidentID: id, At: now, Upto: now, Status: store.TriageOK, Model: "claude-opus-5-5", Result: summary}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	_, body = get("/incidents/1")
+	if !strings.Contains(body, "AI summary") || !strings.Contains(body, "Mapping the server") || !strings.Contains(body, "claude-opus-5-5") {
+		t.Error("incident 1: summary missing")
+	}
+	if strings.Contains(body, "<script>x") {
+		t.Error("incident 1: summary not escaped")
+	}
+	if _, body = get("/incidents/2"); strings.Contains(body, "AI summary") {
+		t.Error("incident 2: private incident must not show a summary")
+	}
 	code, body = get("/incidents/2")
 	if code != 200 || strings.Contains(body, "Accepted publickey") {
 		t.Errorf("incident 2: %d, private evidence must not be shown", code)

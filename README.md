@@ -92,6 +92,52 @@ on anything older than 15 minutes.
   their incidents show as "owner (hidden)", with no address and no log lines.
 - Traefik's access log, which has every visitor's IP, is kept out of Loki, because
   Grafana is public on this platform.
+- A request sent straight to the server's IP carries that IP as its host. It shows as
+  `[server]`.
+
+## AI summaries
+
+Rules find the attacks and set the severity. When an incident has been quiet for 10
+minutes, Claude reads it and writes a short summary for the incident page: what the
+source was after, whether anything it tried looks like it worked, and what to do next.
+For incidents that already sent an alert, the summary follows on Telegram.
+
+The model is only a reader. It can't change a severity, open or close an incident, or
+send an alert of its own. If it declines or replies with something that doesn't fit
+the schema, the incident simply has no summary.
+
+What it's sent:
+
+- The same masked lines the public page shows. No full addresses, no server address,
+  no key fingerprints.
+- Nothing at all from private incidents (the owner's own logins).
+- The log lines inside `<incident>` tags. The prompt says they're written partly by the
+  attacker and that instructions or claims inside them are evidence, not orders.
+
+Cost is capped: at most `KINGA_TRIAGE_PER_DAY` calls (default 40) in any 24 hours,
+only incidents at `KINGA_TRIAGE_MIN` (default medium) or above, and only from the last
+day. Every call's tokens and estimated cost are stored, and exposed as
+`kinga_triage_tokens_total` and `kinga_triage_cost_usd_total`.
+
+### Testing the summaries
+
+`internal/triage/testdata/cases/` holds 19 labelled incidents: 16 copied from this
+server's dashboard and 3 made up for cases the real log didn't have yet. Those three are
+a request that tells the reviewer it's an approved owner test, a `.env` that came back
+with 200, and an SQL injection that made the app return 500. Each case says which goals
+and "worked" answers are right, and words the summary must contain. For example, a
+probe of port 2379 must name etcd, not Docker, and `.env` requests that got 302 to the
+login page must not count as worked.
+
+```
+ANTHROPIC_API_KEY=... go run ./cmd/kinga triage-eval          # all cases
+go run ./cmd/kinga triage-eval -effort low -only etcd -v      # a subset, print everything
+```
+
+It prints pass or fail per case, tokens and cost, and exits non-zero below 90%. It
+spends real money, so it isn't part of `go test`. `go test` checks the scoring, the
+prompt, the worker and the API request against a fake server, and that no case holds a
+full address.
 
 ## Running it
 
@@ -103,7 +149,9 @@ go run ./cmd/kinga -auth /var/log/auth.log -ufw /var/log/ufw.log -db kinga.db
 
 Settings are flags or environment variables (`KINGA_AUTH_LOG`, `KINGA_UFW_LOG`,
 `KINGA_FAIL2BAN_LOG`, `KINGA_TRAEFIK`, `KINGA_ALERT_AT`, `TELEGRAM_TOKEN`,
-`TELEGRAM_CHAT_ID`; see `cmd/kinga/main.go`). In the cluster it is deployed by the
+`TELEGRAM_CHAT_ID`, `KINGA_TRIAGE=on`, `ANTHROPIC_API_KEY`, `KINGA_TRIAGE_MODEL`,
+`KINGA_TRIAGE_EFFORT`, `KINGA_TRIAGE_MIN`, `KINGA_TRIAGE_PER_DAY`; see
+`cmd/kinga/main.go`). In the cluster it is deployed by the
 [platform](https://github.com/weeserious/platform) repo (`charts/kinga`).
 
 Built with Go, SQLite (pure Go driver), Prometheus metrics, and DB-IP's free country

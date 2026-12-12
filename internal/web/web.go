@@ -5,6 +5,7 @@ package web
 import (
 	"context"
 	"embed"
+	"encoding/json"
 	"fmt"
 	"html/template"
 	"log/slog"
@@ -18,6 +19,7 @@ import (
 
 	"github.com/weeserious/kinga/internal/rules"
 	"github.com/weeserious/kinga/internal/store"
+	"github.com/weeserious/kinga/internal/triage"
 )
 
 //go:embed templates/*.html
@@ -179,9 +181,23 @@ func (s *Server) incident(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	s.render(w, "incident", map[string]any{
+	data := map[string]any{
 		"Title": fmt.Sprintf("Incident %d", inc.ID), "Repo": s.Repo, "Incident": inc, "Detections": dets,
-	})
+	}
+	if !inc.Private {
+		t, ok, err := s.Store.Triage(r.Context(), inc.ID)
+		if err != nil {
+			s.fail(w, err)
+			return
+		}
+		var res triage.Result
+		if ok && t.Status == store.TriageOK && json.Unmarshal([]byte(t.Result), &res) == nil {
+			data["Triage"] = t
+			data["Summary"] = res
+			data["Goal"] = triage.GoalNames[res.Goal]
+		}
+	}
+	s.render(w, "incident", data)
 }
 
 func (s *Server) rulesPage(w http.ResponseWriter, r *http.Request) {

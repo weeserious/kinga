@@ -14,6 +14,8 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"slices"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -27,11 +29,19 @@ import (
 	"github.com/weeserious/kinga/internal/rules"
 	"github.com/weeserious/kinga/internal/source"
 	"github.com/weeserious/kinga/internal/store"
+	"github.com/weeserious/kinga/internal/triage"
 	"github.com/weeserious/kinga/internal/web"
 	rulepack "github.com/weeserious/kinga/rules"
 )
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "triage-eval" {
+		if err := triageEvalCmd(os.Args[2:], os.Stdout); err != nil {
+			fmt.Fprintln(os.Stderr, "kinga triage-eval:", err)
+			os.Exit(1)
+		}
+		return
+	}
 	if len(os.Args) > 1 && os.Args[1] == "replay" {
 		if err := replayCmd(os.Args[2:], os.Stdout); err != nil {
 			fmt.Fprintln(os.Stderr, "kinga replay:", err)
@@ -67,6 +77,11 @@ func run(log *slog.Logger) error {
 		alertAt   = flag.String("alert-at", env("KINGA_ALERT_AT", "high"), "lowest severity that sends an alert")
 		publicURL = flag.String("public-url", env("KINGA_PUBLIC_URL", ""), "dashboard address, for links in alerts")
 		repo      = flag.String("repo", env("KINGA_REPO", "https://github.com/weeserious/kinga"), "link to the code")
+		triageOn  = flag.Bool("triage", env("KINGA_TRIAGE", "") == "on", "write AI summaries of settled incidents (needs ANTHROPIC_API_KEY)")
+		triageMod = flag.String("triage-model", env("KINGA_TRIAGE_MODEL", triage.DefaultModel), "model for summaries")
+		triageEff = flag.String("triage-effort", env("KINGA_TRIAGE_EFFORT", "medium"), "effort for summaries: low, medium, high")
+		triageMin = flag.String("triage-min", env("KINGA_TRIAGE_MIN", "medium"), "lowest severity that gets a summary")
+		triageDay = flag.Int("triage-per-day", envInt("KINGA_TRIAGE_PER_DAY", 40), "most summaries in any 24 hours")
 	)
 	flag.Parse()
 
@@ -145,6 +160,31 @@ func run(log *slog.Logger) error {
 		}
 	}()
 
+	if *triageOn && os.Getenv("ANTHROPIC_API_KEY") == "" {
+		log.Warn("triage asked for but ANTHROPIC_API_KEY is not set; summaries are off")
+	} else if *triageOn {
+		minTriage, err := rules.ParseSeverity(*triageMin)
+		if err != nil {
+			return err
+		}
+		byID := map[string]*rules.Rule{}
+		for _, r := range rs {
+			byID[r.ID] = r
+		}
+		tw := &triage.Worker{
+			Store: st, Model: triage.NewClaude(*triageMod, *triageEff), Rules: byID,
+			Mask: web.Evidence, MaskIP: web.MaskIP, Zone: showLoc, Log: log,
+			Notify: notifier, AlertAt: minSev, PublicURL: strings.TrimRight(*publicURL, "/"),
+			MinSeverity: minTriage, PerDay: *triageDay,
+		}
+		go func() {
+			if err := tw.Run(ctx); err != nil && !errors.Is(err, context.Canceled) {
+				log.Error("triage stopped", "err", err)
+			}
+		}()
+		log.Info("triage on", "model", *triageMod, "effort", *triageEff, "min", *triageMin, "per_day", *triageDay)
+	}
+
 	site := &web.Server{Store: st, Rules: rs, Log: log, Zone: showLoc, Repo: *repo}
 	h, err := site.Handler()
 	if err != nil {
@@ -162,6 +202,42 @@ func run(log *slog.Logger) error {
 		return err
 	}
 	return ctx.Err()
+}
+
+func envInt(k string, def int) int {
+	if v, err := strconv.Atoi(os.Getenv(k)); err == nil {
+		return v
+	}
+	return def
+}
+
+func triageEvalCmd(args []string, out io.Writer) error {
+	fl := flag.NewFlagSet("triage-eval", flag.ContinueOnError)
+	dir := fl.String("cases", "internal/triage/testdata/cases", "folder of case files")
+	model := fl.String("model", triage.DefaultModel, "model to test")
+	effort := fl.String("effort", "medium", "effort: low, medium, high")
+	only := fl.String("only", "", "run only cases whose name contains this")
+	min := fl.Float64("min", 0.9, "lowest pass rate that counts as passing")
+	verbose := fl.Bool("v", false, "print every summary, not only failures")
+	if err := fl.Parse(args); err != nil {
+		return err
+	}
+	cases, err := triage.LoadCases(os.DirFS(*dir))
+	if err != nil {
+		return err
+	}
+	if *only != "" {
+		cases = slices.DeleteFunc(cases, func(c triage.Case) bool { return !strings.Contains(c.Name, *only) })
+	}
+	if len(cases) == 0 {
+		return fmt.Errorf("no cases in %s", *dir)
+	}
+	fmt.Fprintf(out, "%d cases, %s at %s effort\n\n", len(cases), *model, *effort)
+	rep := triage.RunEval(context.Background(), triage.NewClaude(*model, *effort), cases, out, *verbose)
+	if rep.PassRate() < *min {
+		return fmt.Errorf("pass rate %.0f%% is below %.0f%%", 100*rep.PassRate(), 100**min)
+	}
+	return nil
 }
 
 func replayCmd(args []string, out io.Writer) error {

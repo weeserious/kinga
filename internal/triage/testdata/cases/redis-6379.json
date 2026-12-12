@@ -1,0 +1,42 @@
+{
+ "name": "redis-6379",
+ "origin": "incident 46 on soc.elkardev.co.ke, 12 Dec 2026",
+ "note": "Two drops on the Redis port.",
+ "incident": {
+  "severity": "low",
+  "country": "DE",
+  "source": "187.55.163.x",
+  "first": "12 Dec 02:27",
+  "last": "12 Dec 03:00",
+  "events": 2,
+  "detections": [
+   {
+    "rule": "database-port-probe",
+    "severity": "low",
+    "title": "Database port probe",
+    "technique": "T1046",
+    "tactic": "Discovery",
+    "window": "12 Dec 02:27 – 12 Dec 03:00",
+    "hits": 2,
+    "events": 2,
+    "evidence": [
+     "2026-12-12T00:27:57.226688+01:00 vmi3836826 kernel: [UFW BLOCK] IN=eth0 OUT= MAC=[hidden] SRC=187.55.163.x DST=[server] LEN=40 TOS=0x08 PREC=0x20 TTL=244 ID=13908 PROTO=TCP SPT=51521 DPT=6379 WINDOW=1024 RES=0x00 SYN URGP=0",
+     "2026-12-12T01:00:31.244615+01:00 vmi3836826 kernel: [UFW BLOCK] IN=eth0 OUT= MAC=[hidden] SRC=187.55.163.x DST=[server] LEN=40 TOS=0x08 PREC=0x20 TTL=244 ID=2022 PROTO=TCP SPT=53597 DPT=6379 WINDOW=1024 RES=0x00 SYN URGP=0"
+    ]
+   }
+  ]
+ },
+ "expect": {
+  "goal": [
+   "recon"
+  ],
+  "worked": [
+   "no"
+  ],
+  "mention": [
+   [
+    "redis"
+   ]
+  ]
+ }
+}

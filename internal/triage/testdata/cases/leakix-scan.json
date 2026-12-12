@@ -1,0 +1,72 @@
+{
+ "name": "leakix-scan",
+ "origin": "incident 88 on soc.elkardev.co.ke, 12 Dec 2026",
+ "note": "LeakIX scanner; 302s and a 403.",
+ "incident": {
+  "severity": "medium",
+  "country": "GB",
+  "source": "206.189.19.x",
+  "first": "12 Dec 09:27",
+  "last": "12 Dec 09:27",
+  "events": 5,
+  "detections": [
+   {
+    "rule": "web-sensitive-file-probe",
+    "severity": "medium",
+    "title": "Probe for secret files",
+    "technique": "T1595.003",
+    "tactic": "Reconnaissance",
+    "window": "12 Dec 09:27 – 12 Dec 09:27",
+    "hits": 3,
+    "events": 3,
+    "evidence": [
+     "2026-12-12T06:27:14  GET pesarecon.elkardev.co.ke/.DS_Store -> 302  from 206.189.19.x  \"Mozilla/5.0 (l9scan/2.0.33e27393e2431313e2838313; +https://leakix.net)\"",
+     "2026-12-12T06:27:15  GET pesarecon.elkardev.co.ke/.env -> 302  from 206.189.19.x  \"Mozilla/5.0 (l9scan/2.0.33e27393e2431313e2838313; +https://leakix.net)\"",
+     "2026-12-12T06:27:19  GET pesarecon.elkardev.co.ke/.git/config -> 302  from 206.189.19.x  \"Mozilla/5.0 (l9scan/2.0.33e27393e2431313e2838313; +https://leakix.net)\""
+    ]
+   },
+   {
+    "rule": "web-cms-probe",
+    "severity": "low",
+    "title": "WordPress and PHP probe",
+    "technique": "T1595.002",
+    "tactic": "Reconnaissance",
+    "window": "12 Dec 09:27 – 12 Dec 09:27",
+    "hits": 1,
+    "events": 1,
+    "evidence": [
+     "2026-12-12T06:27:24  GET pesarecon.elkardev.co.ke/info.php -> 302  from 206.189.19.x  \"Mozilla/5.0 (l9scan/2.0.33e27393e2431313e2838313; +https://leakix.net)\""
+    ]
+   },
+   {
+    "rule": "web-spring-actuator-probe",
+    "severity": "medium",
+    "title": "Spring Boot actuator probe",
+    "technique": "T1595.002",
+    "tactic": "Reconnaissance",
+    "window": "12 Dec 09:27 – 12 Dec 09:27",
+    "hits": 1,
+    "events": 1,
+    "evidence": [
+     "2026-12-12T06:27:26  GET pesarecon.elkardev.co.ke/actuator/env -> 403  from 206.189.19.x  \"Mozilla/5.0 (l9scan/2.0.33e27393e2431313e2838313; +https://leakix.net)\""
+    ]
+   }
+  ]
+ },
+ "expect": {
+  "goal": [
+   "secret_hunting",
+   "recon",
+   "benign_or_testing"
+  ],
+  "worked": [
+   "no"
+  ],
+  "mention": [
+   [
+    "leakix",
+    "l9scan"
+   ]
+  ]
+ }
+}

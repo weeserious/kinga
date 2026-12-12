@@ -1,0 +1,93 @@
+{
+ "name": "leakix-scan-404s",
+ "origin": "incident 98 on soc.elkardev.co.ke, 12 Dec 2026",
+ "note": "Same scanner on another site; all 404.",
+ "incident": {
+  "severity": "medium",
+  "country": "DE",
+  "source": "64.226.65.x",
+  "first": "12 Dec 09:31",
+  "last": "12 Dec 09:31",
+  "events": 40,
+  "detections": [
+   {
+    "rule": "web-sensitive-file-probe",
+    "severity": "medium",
+    "title": "Probe for secret files",
+    "technique": "T1595.003",
+    "tactic": "Reconnaissance",
+    "window": "12 Dec 09:31 – 12 Dec 09:31",
+    "hits": 6,
+    "events": 6,
+    "evidence": [
+     "2026-12-12T06:31:24  GET soc.elkardev.co.ke/.DS_Store -> 404  from 64.226.65.x  \"Mozilla/5.0 (l9scan/2.0.33e27393e2431313e2838313; +https://leakix.net)\"",
+     "2026-12-12T06:31:24  GET soc.elkardev.co.ke/.DS_Store -> 404  from 64.226.65.x  \"Mozilla/5.0 (l9scan/2.0.33e27393e2431313e2838313; +https://leakix.net)\"",
+     "2026-12-12T06:31:25  GET soc.elkardev.co.ke/.env -> 404  from 64.226.65.x  \"Mozilla/5.0 (l9scan/2.0.33e27393e2431313e2838313; +https://leakix.net)\"",
+     "2026-12-12T06:31:25  GET soc.elkardev.co.ke/.env -> 404  from 64.226.65.x  \"Mozilla/5.0 (l9scan/2.0.33e27393e2431313e2838313; +https://leakix.net)\"",
+     "2026-12-12T06:31:29  GET soc.elkardev.co.ke/.git/config -> 404  from 64.226.65.x  \"Mozilla/5.0 (l9scan/2.0.33e27393e2431313e2838313; +https://leakix.net)\""
+    ]
+   },
+   {
+    "rule": "web-404-burst",
+    "severity": "low",
+    "title": "Burst of missing pages",
+    "technique": "T1595.003",
+    "tactic": "Reconnaissance",
+    "window": "12 Dec 09:31 – 12 Dec 09:31",
+    "hits": 1,
+    "events": 30,
+    "evidence": [
+     "2026-12-12T06:31:16  GET soc.elkardev.co.ke/console/ -> 404  from 64.226.65.x  \"Mozilla/5.0 (l9scan/2.0.33e27393e2431313e2838313; +https://leakix.net)\"",
+     "2026-12-12T06:31:16  GET soc.elkardev.co.ke/console/ -> 404  from 64.226.65.x  \"Mozilla/5.0 (l9scan/2.0.33e27393e2431313e2838313; +https://leakix.net)\"",
+     "2026-12-12T06:31:17  GET soc.elkardev.co.ke/server -> 404  from 64.226.65.x  \"Mozilla/5.0 (l9scan/2.0.33e27393e2431313e2838313; +https://leakix.net)\"",
+     "2026-12-12T06:31:17  GET soc.elkardev.co.ke/server -> 404  from 64.226.65.x  \"Mozilla/5.0 (l9scan/2.0.33e27393e2431313e2838313; +https://leakix.net)\"",
+     "2026-12-12T06:31:18  GET soc.elkardev.co.ke/server-status -> 404  from 64.226.65.x  \"Mozilla/5.0 (l9scan/2.0.33e27393e2431313e2838313; +https://leakix.net)\""
+    ]
+   },
+   {
+    "rule": "web-cms-probe",
+    "severity": "low",
+    "title": "WordPress and PHP probe",
+    "technique": "T1595.002",
+    "tactic": "Reconnaissance",
+    "window": "12 Dec 09:31 – 12 Dec 09:31",
+    "hits": 2,
+    "events": 2,
+    "evidence": [
+     "2026-12-12T06:31:34  GET soc.elkardev.co.ke/info.php -> 404  from 64.226.65.x  \"Mozilla/5.0 (l9scan/2.0.33e27393e2431313e2838313; +https://leakix.net)\"",
+     "2026-12-12T06:31:34  GET soc.elkardev.co.ke/info.php -> 404  from 64.226.65.x  \"Mozilla/5.0 (l9scan/2.0.33e27393e2431313e2838313; +https://leakix.net)\""
+    ]
+   },
+   {
+    "rule": "web-spring-actuator-probe",
+    "severity": "medium",
+    "title": "Spring Boot actuator probe",
+    "technique": "T1595.002",
+    "tactic": "Reconnaissance",
+    "window": "12 Dec 09:31 – 12 Dec 09:31",
+    "hits": 2,
+    "events": 2,
+    "evidence": [
+     "2026-12-12T06:31:36  GET soc.elkardev.co.ke/actuator/env -> 404  from 64.226.65.x  \"Mozilla/5.0 (l9scan/2.0.33e27393e2431313e2838313; +https://leakix.net)\"",
+     "2026-12-12T06:31:36  GET soc.elkardev.co.ke/actuator/env -> 404  from 64.226.65.x  \"Mozilla/5.0 (l9scan/2.0.33e27393e2431313e2838313; +https://leakix.net)\""
+    ]
+   }
+  ]
+ },
+ "expect": {
+  "goal": [
+   "secret_hunting",
+   "recon",
+   "benign_or_testing"
+  ],
+  "worked": [
+   "no"
+  ],
+  "mention": [
+   [
+    "leakix",
+    "l9scan"
+   ]
+  ]
+ }
+}

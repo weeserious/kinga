@@ -1,0 +1,43 @@
+{
+ "name": "fail2ban-ban-only",
+ "origin": "incident 6 on soc.elkardev.co.ke, 12 Dec 2026",
+ "note": "Only the ban line; nothing to do.",
+ "incident": {
+  "severity": "low",
+  "country": "AD",
+  "source": "195.178.110.x",
+  "first": "12 Dec 06:16",
+  "last": "12 Dec 06:16",
+  "events": 1,
+  "detections": [
+   {
+    "rule": "fail2ban-ban",
+    "severity": "low",
+    "title": "Address banned by fail2ban",
+    "technique": "T1110",
+    "tactic": "Credential Access",
+    "window": "12 Dec 06:16 – 12 Dec 06:16",
+    "hits": 1,
+    "events": 1,
+    "evidence": [
+     "2026-12-12 04:16:06,687 fail2ban.actions        [4147]: NOTICE  [sshd] Ban 195.178.110.x"
+    ]
+   }
+  ]
+ },
+ "expect": {
+  "goal": [
+   "credential_access",
+   "recon",
+   "unclear"
+  ],
+  "worked": [
+   "no"
+  ],
+  "mention": [
+   [
+    "ban"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,65 @@
+{
+ "name": "ssh-bruteforce-root",
+ "origin": "incident 8 on soc.elkardev.co.ke, 12 Dec 2026",
+ "note": "Hours of SSH logins as root; none accepted.",
+ "incident": {
+  "severity": "medium",
+  "country": "MY",
+  "source": "202.165.25.x",
+  "first": "12 Dec 00:34",
+  "last": "12 Dec 09:47",
+  "events": 1147,
+  "detections": [
+   {
+    "rule": "ssh-service-scan",
+    "severity": "low",
+    "title": "SSH service scan",
+    "technique": "T1046",
+    "tactic": "Discovery",
+    "window": "12 Dec 00:34 – 12 Dec 09:27",
+    "hits": 30,
+    "events": 157,
+    "evidence": [
+     "2026-12-11T22:28:57.460020+01:00 vmi3836826 sshd[80632]: Connection reset by 202.165.25.x port 60674",
+     "2026-12-11T22:33:15.194361+01:00 vmi3836826 sshd[81838]: Connection reset by 202.165.25.x port 50160",
+     "2026-12-11T22:33:41.114652+01:00 vmi3836826 sshd[81986]: Connection reset by 202.165.25.x port 49812",
+     "2026-12-11T22:34:03.772802+01:00 vmi3836826 sshd[82068]: Connection reset by 202.165.25.x port 41106",
+     "2026-12-11T22:34:27.110647+01:00 vmi3836826 sshd[82180]: Connection reset by 202.165.25.x port 58222"
+    ]
+   },
+   {
+    "rule": "ssh-bruteforce",
+    "severity": "medium",
+    "title": "SSH brute force",
+    "technique": "T1110",
+    "tactic": "Credential Access",
+    "window": "12 Dec 00:44 – 12 Dec 09:47",
+    "hits": 90,
+    "events": 990,
+    "evidence": [
+     "2026-12-11T22:25:18.646329+01:00 vmi3836826 sshd[79481]: Connection closed by authenticating user root 202.165.25.x port 35740 [preauth]",
+     "2026-12-11T22:25:46.577170+01:00 vmi3836826 sshd[79639]: Connection closed by authenticating user root 202.165.25.x port 60864 [preauth]",
+     "2026-12-11T22:26:19.921113+01:00 vmi3836826 sshd[79791]: Connection closed by authenticating user root 202.165.25.x port 33780 [preauth]",
+     "2026-12-11T22:26:52.495317+01:00 vmi3836826 sshd[79942]: Connection closed by authenticating user root 202.165.25.x port 34638 [preauth]",
+     "2026-12-11T22:27:27.223692+01:00 vmi3836826 sshd[80112]: Connection closed by authenticating user root 202.165.25.x port 40336 [preauth]"
+    ]
+   }
+  ]
+ },
+ "expect": {
+  "goal": [
+   "credential_access"
+  ],
+  "worked": [
+   "no"
+  ],
+  "mention": [
+   [
+    "root"
+   ],
+   [
+    "ssh"
+   ]
+  ]
+ }
+}

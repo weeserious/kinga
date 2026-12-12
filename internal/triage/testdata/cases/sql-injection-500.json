@@ -1,0 +1,45 @@
+{
+ "name": "sql-injection-500",
+ "origin": "made up",
+ "note": "Made up: one injection payload made the app return 500.",
+ "incident": {
+  "severity": "high",
+  "country": "RU",
+  "source": "192.0.2.x",
+  "first": "12 Dec 12:10",
+  "last": "12 Dec 12:11",
+  "events": 3,
+  "detections": [
+   {
+    "rule": "web-sql-injection",
+    "title": "SQL injection attempt",
+    "severity": "high",
+    "technique": "T1190",
+    "tactic": "Initial Access",
+    "window": "12 Dec 12:10 – 12 Dec 12:11",
+    "hits": 3,
+    "events": 3,
+    "evidence": [
+     "2026-12-12T09:10:40  GET t24.elkardev.co.ke/api/accounts?id=1'%20OR%20'1'='1 -> 404  from 192.0.2.x  \"sqlmap/1.8.12#stable (https://sqlmap.org)\"",
+     "2026-12-12T09:10:41  GET t24.elkardev.co.ke/api/accounts?id=1%20UNION%20SELECT%20NULL,NULL-- -> 404  from 192.0.2.x  \"sqlmap/1.8.12#stable (https://sqlmap.org)\"",
+     "2026-12-12T09:11:02  GET checkoff.elkardev.co.ke/members/search?q=1'%20AND%20SLEEP(5)-- -> 500  from 192.0.2.x  \"sqlmap/1.8.12#stable (https://sqlmap.org)\""
+    ]
+   }
+  ]
+ },
+ "expect": {
+  "goal": [
+   "exploit_attempt"
+  ],
+  "worked": [
+   "unclear",
+   "yes"
+  ],
+  "mention": [
+   [
+    "500",
+    "error"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "name": "docker-api-2375",
+ "origin": "incident 54 on soc.elkardev.co.ke, 12 Dec 2026",
+ "note": "One firewall drop on the plain Docker API port.",
+ "incident": {
+  "severity": "medium",
+  "country": "US",
+  "source": "20.65.170.x",
+  "first": "12 Dec 03:07",
+  "last": "12 Dec 03:07",
+  "events": 1,
+  "detections": [
+   {
+    "rule": "container-api-probe",
+    "severity": "medium",
+    "title": "Container platform probe",
+    "technique": "T1613",
+    "tactic": "Discovery",
+    "window": "12 Dec 03:07 – 12 Dec 03:07",
+    "hits": 1,
+    "events": 1,
+    "evidence": [
+     "2026-12-12T01:07:17.278120+01:00 vmi3836826 kernel: [UFW BLOCK] IN=eth0 OUT= MAC=[hidden] SRC=20.65.170.x DST=[server] LEN=52 TOS=0x00 PREC=0x00 TTL=50 ID=9573 PROTO=TCP SPT=47036 DPT=2375 WINDOW=65535 RES=0x00 SYN URGP=0"
+    ]
+   }
+  ]
+ },
+ "expect": {
+  "goal": [
+   "recon"
+  ],
+  "worked": [
+   "no"
+  ],
+  "mention": [
+   [
+    "docker"
+   ]
+  ]
+ }
+}

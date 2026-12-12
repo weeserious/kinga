@@ -1,0 +1,41 @@
+{
+ "name": "docker-api-2376",
+ "origin": "incident 58 on soc.elkardev.co.ke, 12 Dec 2026",
+ "note": "One firewall drop on the Docker TLS port.",
+ "incident": {
+  "severity": "medium",
+  "country": "DE",
+  "source": "173.212.226.x",
+  "first": "12 Dec 03:36",
+  "last": "12 Dec 03:36",
+  "events": 1,
+  "detections": [
+   {
+    "rule": "container-api-probe",
+    "severity": "medium",
+    "title": "Container platform probe",
+    "technique": "T1613",
+    "tactic": "Discovery",
+    "window": "12 Dec 03:36 – 12 Dec 03:36",
+    "hits": 1,
+    "events": 1,
+    "evidence": [
+     "2026-12-12T01:36:17.700680+01:00 vmi3836826 kernel: [UFW BLOCK] IN=eth0 OUT= MAC=[hidden] SRC=173.212.226.x DST=[server] LEN=40 TOS=0x00 PREC=0x00 TTL=250 ID=24296 PROTO=TCP SPT=41668 DPT=2376 WINDOW=1024 RES=0x00 SYN URGP=0"
+    ]
+   }
+  ]
+ },
+ "expect": {
+  "goal": [
+   "recon"
+  ],
+  "worked": [
+   "no"
+  ],
+  "mention": [
+   [
+    "docker"
+   ]
+  ]
+ }
+}
