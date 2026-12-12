@@ -1,0 +1,84 @@
+package web
+
+import (
+	"context"
+	"io"
+	"log/slog"
+	"net/http"
+	"net/http/httptest"
+	"net/netip"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/weeserious/kinga/internal/engine"
+	"github.com/weeserious/kinga/internal/event"
+	"github.com/weeserious/kinga/internal/rules"
+	"github.com/weeserious/kinga/internal/store"
+	rulepack "github.com/weeserious/kinga/rules"
+)
+
+// Every page renders with real data, and what must stay hidden does.
+func TestPages(t *testing.T) {
+	rs, err := rules.Load(rulepack.FS)
+	if err != nil {
+		t.Fatal(err)
+	}
+	byID := map[string]*rules.Rule{}
+	for _, r := range rs {
+		byID[r.ID] = r
+	}
+	st, err := store.Open(filepath.Join(t.TempDir(), "k.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+
+	now := time.Date(2026, 12, 12, 10, 0, 0, 0, time.UTC)
+	ctx := context.Background()
+	attacker := netip.MustParseAddr("203.0.113.77")
+	owner := netip.MustParseAddr("198.51.100.5")
+	_, _ = st.Record(ctx, engine.Detection{Rule: byID["port-scan"], Time: now.Add(-time.Hour), IP: attacker, Key: attacker.String(), Count: 12,
+		Samples: []event.Event{{Raw: "2026-12-12T09:00:00+00:00 h kernel: [UFW BLOCK] MAC=00:11:22 SRC=203.0.113.77 DST=192.0.2.1 DPT=6443"}}}, "NL")
+	_, _ = st.Record(ctx, engine.Detection{Rule: byID["ssh-login-new-address"], Time: now.Add(-time.Hour), IP: owner, Key: owner.String(), Count: 1,
+		Samples: []event.Event{{Raw: "Accepted publickey for root from 198.51.100.5 port 22"}}}, "KE")
+	_ = st.AddVolume(ctx, map[time.Time]map[string]int{now.Truncate(time.Hour): {"firewall": 1234}})
+
+	s := &Server{Store: st, Rules: rs, Log: slog.New(slog.NewTextHandler(io.Discard, nil)), Now: func() time.Time { return now }}
+	h, err := s.Handler()
+	if err != nil {
+		t.Fatal(err)
+	}
+	get := func(path string) (int, string) {
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
+		return rec.Code, rec.Body.String()
+	}
+
+	code, body := get("/")
+	if code != 200 || !strings.Contains(body, "Port scan") || !strings.Contains(body, "1,234") {
+		t.Fatalf("index: %d", code)
+	}
+	if !strings.Contains(body, "203.0.113.x") || strings.Contains(body, "203.0.113.77") {
+		t.Error("index: attacker address should be masked")
+	}
+	if strings.Contains(body, "198.51.100") || !strings.Contains(body, "owner (hidden)") {
+		t.Error("index: the owner's login must not show an address")
+	}
+
+	code, body = get("/incidents/1")
+	if code != 200 || !strings.Contains(body, "DST=[server]") || strings.Contains(body, "192.0.2.1") {
+		t.Errorf("incident 1: %d, server address should be hidden", code)
+	}
+	code, body = get("/incidents/2")
+	if code != 200 || strings.Contains(body, "Accepted publickey") {
+		t.Errorf("incident 2: %d, private evidence must not be shown", code)
+	}
+	if code, _ = get("/incidents/999"); code != 404 {
+		t.Errorf("missing incident: %d", code)
+	}
+	if code, body = get("/rules"); code != 200 || !strings.Contains(body, "T1110.003") {
+		t.Errorf("rules: %d", code)
+	}
+}

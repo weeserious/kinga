@@ -5,4 +5,4 @@ severity: medium
 attack: { technique: T1595.002, name: "Active Scanning: Vulnerability Scanning", tactic: Reconnaissance }
 match:
   kind: web.request
-  ua*: [sqlmap, nikto, nuclei, wpscan, gobuster, dirbuster, feroxbuster, ffuf, masscan, nmap, acunetix, nessus, openvas, zgrab, l9explore, fuzz faster]
+  ua*: [sqlmap, nikto, nuclei, wpscan, gobuster, dirbuster, feroxbuster, ffuf, masscan, nmap, acunetix, nessus, openvas, zgrab, l9explore, l9scan, fuzz faster]

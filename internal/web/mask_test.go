@@ -48,3 +48,14 @@ func TestMaskLineTraefikJSON(t *testing.T) {
 		}
 	}
 }
+
+func TestEvidenceForWebKeepsOnlyTheRequest(t *testing.T) {
+	line := `{"ClientHost":"172.70.1.10","RequestHost":"t24.example.org","RequestMethod":"GET","RequestPath":"/.env","DownstreamStatus":404,` +
+		`"ServiceURL":{"Host":"10.42.0.9:8080"},"RouterName":"websecure-apps-t24@kubernetes","StartUTC":"2026-12-12T06:27:14.872Z",` +
+		`"request_Cf-Connecting-Ip":"203.0.113.77","request_User-Agent":"l9scan/2.0"}`
+	got := Evidence(line)
+	want := `2026-12-12T06:27:14  GET t24.example.org/.env -> 404  from 203.0.113.x  "l9scan/2.0"`
+	if got != want {
+		t.Errorf("got  %s\nwant %s", got, want)
+	}
+}

@@ -7,7 +7,7 @@
 </div>
 <dl class="mt-4 grid grid-cols-2 gap-3 text-sm md:grid-cols-4">
   <div class="border border-line bg-white p-3"><dt class="text-xs uppercase text-muted">Source</dt>
-    <dd class="mt-1 font-mono">{{if .Private}}owner (hidden){{else}}{{flag .Country}} {{if .IP}}{{maskIP .IP}}{{else}}{{.Key}}{{end}}{{end}}</dd></div>
+    <dd class="mt-1 font-mono">{{if .Private}}owner (hidden){{else}}{{if .Country}}{{.Country}} · {{end}}{{if .IP}}{{maskIP .IP}}{{else}}{{.Key}}{{end}}{{end}}</dd></div>
   <div class="border border-line bg-white p-3"><dt class="text-xs uppercase text-muted">First seen</dt><dd class="mt-1">{{when .First}}</dd></div>
   <div class="border border-line bg-white p-3"><dt class="text-xs uppercase text-muted">Last seen</dt><dd class="mt-1">{{when .Last}}</dd></div>
   <div class="border border-line bg-white p-3"><dt class="text-xs uppercase text-muted">Log events</dt><dd class="mt-1 font-mono">{{num .Events}}</dd></div>
@@ -31,7 +31,7 @@
     {{if and .Samples (not $private)}}
     <details class="mt-2">
       <summary class="cursor-pointer text-xs text-teal">Evidence ({{len .Samples}} log lines)</summary>
-      <pre class="mt-2 overflow-x-auto whitespace-pre-wrap break-all bg-slate-900 p-3 text-xs text-slate-100">{{range .Samples}}{{maskLine .}}
+      <pre class="mt-2 overflow-x-auto whitespace-pre-wrap break-all bg-slate-900 p-3 text-xs text-slate-100">{{range .Samples}}{{evidence .}}
 {{end}}</pre>
     </details>
     {{end}}

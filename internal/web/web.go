@@ -49,12 +49,12 @@ func (s *Server) Handler() (http.Handler, error) {
 	funcs := template.FuncMap{
 		"maskIP":   MaskIP,
 		"maskLine": MaskLine,
+		"evidence": Evidence,
 		"rule":     func(id string) *rules.Rule { return s.byID[id] },
 		"when":     func(t time.Time) string { return t.In(s.Zone).Format("2 Jan 15:04") },
 		"ago":      ago(s.Now),
 		"sevClass": sevClass,
 		"num":      num,
-		"flag":     flag,
 		"bars":     bars,
 		"sum": func(m map[string]int) int {
 			n := 0
@@ -246,15 +246,6 @@ func num(n int) string {
 		s = s[:i] + "," + s[i:]
 	}
 	return s
-}
-
-// flag turns "KE" into the flag emoji.
-func flag(cc string) string {
-	if len(cc) != 2 {
-		return ""
-	}
-	cc = strings.ToUpper(cc)
-	return string([]rune{0x1F1E6 + rune(cc[0]-'A'), 0x1F1E6 + rune(cc[1]-'A')})
 }
 
 type bar struct {

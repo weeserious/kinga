@@ -43,7 +43,7 @@
   <div class="border border-line bg-white p-4">
     <p class="text-sm font-bold text-navy">Where attacks come from <span class="font-normal text-muted">· addresses, 7 days</span></p>
     <ul class="mt-3 space-y-1 text-sm">
-      {{range .Countries}}<li class="flex justify-between"><span>{{flag .Name}} {{.Name}}</span><span class="font-mono">{{num .N}}</span></li>
+      {{range .Countries}}<li class="flex justify-between"><span>{{.Name}}</span><span class="font-mono">{{num .N}}</span></li>
       {{else}}<li class="text-muted">No country data yet.</li>{{end}}
     </ul>
   </div>
@@ -61,7 +61,7 @@
         <tr class="border-t border-line align-top hover:bg-slate-50">
           <td class="px-3 py-2"><a class="font-mono text-teal underline" href="/incidents/{{.ID}}">{{.ID}}</a></td>
           <td class="whitespace-nowrap px-3 py-2" title="{{when .Last}}">{{ago .Last}}</td>
-          <td class="whitespace-nowrap px-3 py-2 font-mono text-xs">{{if .Private}}<span class="text-muted">owner (hidden)</span>{{else}}{{flag .Country}} {{if .IP}}{{maskIP .IP}}{{else}}{{.Key}}{{end}}{{end}}</td>
+          <td class="whitespace-nowrap px-3 py-2 font-mono text-xs">{{if .Private}}<span class="text-muted">owner (hidden)</span>{{else}}{{if .Country}}{{.Country}} · {{end}}{{if .IP}}{{maskIP .IP}}{{else}}{{.Key}}{{end}}{{end}}</td>
           <td class="px-3 py-2"><span class="px-2 py-0.5 text-xs font-bold {{sevClass .Severity}}">{{.Severity}}</span></td>
           <td class="px-3 py-2">{{range $i, $id := .Rules}}{{if $i}}, {{end}}{{with rule $id}}{{.Title}}{{else}}{{$id}}{{end}}{{end}}</td>
           <td class="px-3 py-2 text-right font-mono">{{num .Events}}</td>

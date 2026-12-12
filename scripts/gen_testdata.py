@@ -156,7 +156,8 @@ put("web-spring-actuator-probe", "hit", "web",
 put("web-spring-actuator-probe", "miss", "web", [web(0, "/projects/actuators", 404), web(1, "/environment", 404)])
 
 put("web-scanner-tool", "hit", "web",
-    [web(0, "/", 200, ua="sqlmap/1.8.2#stable (https://sqlmap.org)"), web(1, "/", 404, ua="Mozilla/5.0 (compatible; Nuclei - Open-source project (github.com/projectdiscovery/nuclei))")])
+    [web(0, "/", 200, ua="sqlmap/1.8.2#stable (https://sqlmap.org)"), web(1, "/", 404, ua="Mozilla/5.0 (compatible; Nuclei - Open-source project (github.com/projectdiscovery/nuclei))"),
+     web(2, "/.env", 404, ua="Mozilla/5.0 (l9scan/2.0.1; +https://leakix.net)")])
 put("web-scanner-tool", "miss", "web",
     [web(0, "/", 200, ua="Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) AppleWebKit/605.1.15 Safari/605.1.15")])
 

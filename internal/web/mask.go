@@ -1,6 +1,7 @@
 package web
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/netip"
 	"regexp"
@@ -61,4 +62,37 @@ func MaskLine(line string) string {
 		return MaskIP(s)
 	})
 	return line
+}
+
+// Evidence formats a stored log line for the public page. Web requests are
+// cut down to the fields worth reading (Traefik's JSON also names internal
+// pods and services); everything else goes through MaskLine.
+func Evidence(line string) string {
+	if !strings.HasPrefix(line, "{") {
+		return MaskLine(line)
+	}
+	var r struct {
+		Start  string `json:"StartUTC"`
+		Host   string `json:"RequestHost"`
+		Method string `json:"RequestMethod"`
+		Path   string `json:"RequestPath"`
+		Status int    `json:"DownstreamStatus"`
+		Peer   string `json:"ClientHost"`
+		Real   string `json:"request_Cf-Connecting-Ip"`
+		UA     string `json:"request_User-Agent"`
+	}
+	if err := json.Unmarshal([]byte(line), &r); err != nil {
+		return "[unreadable line]"
+	}
+	from := r.Real
+	if from == "" {
+		from = r.Peer
+	}
+	if len(r.Start) > 19 {
+		r.Start = r.Start[:19]
+	}
+	if len(r.UA) > 80 {
+		r.UA = r.UA[:80] + "…"
+	}
+	return fmt.Sprintf("%s  %s %s%s -> %d  from %s  %q", r.Start, r.Method, r.Host, r.Path, r.Status, MaskIP(from), r.UA)
 }
