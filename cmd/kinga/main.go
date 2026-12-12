@@ -12,6 +12,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"net/netip"
 	"os"
 	"os/signal"
 	"slices"
@@ -82,8 +83,13 @@ func run(log *slog.Logger) error {
 		triageEff = flag.String("triage-effort", env("KINGA_TRIAGE_EFFORT", "medium"), "effort for summaries: low, medium, high")
 		triageMin = flag.String("triage-min", env("KINGA_TRIAGE_MIN", "medium"), "lowest severity that gets a summary")
 		triageDay = flag.Int("triage-per-day", envInt("KINGA_TRIAGE_PER_DAY", 40), "most summaries in any 24 hours")
+		selfList  = flag.String("self", env("KINGA_SELF_IPS", ""), "the server's own addresses, comma separated; their traffic is ignored")
 	)
 	flag.Parse()
+	self, err := parseSelf(*selfList)
+	if err != nil {
+		return err
+	}
 
 	srvLoc, err := time.LoadLocation(*serverTZ)
 	if err != nil {
@@ -106,6 +112,15 @@ func run(log *slog.Logger) error {
 		return err
 	}
 	defer st.Close()
+	for ip := range self {
+		n, err := st.ForgetSource(context.Background(), ip.String())
+		if err != nil {
+			return err
+		}
+		if n > 0 {
+			log.Info("removed incidents from the server's own address", "count", n)
+		}
+	}
 	countries, err := geo.Open(*geoPath)
 	if err != nil {
 		log.Warn("no country lookups", "err", err)
@@ -151,7 +166,7 @@ func run(log *slog.Logger) error {
 	p := &pipeline.Pipeline{
 		Engine: engine.New(rs, store.Seen{S: st}), Store: st, Geo: countries, Notify: notifier,
 		Log: log, Location: srvLoc, AlertAt: minSev, PublicURL: strings.TrimRight(*publicURL, "/"),
-		Quiet: 15 * time.Minute,
+		Quiet: 15 * time.Minute, Self: self,
 	}
 	go func() {
 		if err := p.Run(ctx, lines); err != nil && !errors.Is(err, context.Canceled) {
@@ -202,6 +217,18 @@ func run(log *slog.Logger) error {
 		return err
 	}
 	return ctx.Err()
+}
+
+func parseSelf(list string) (map[netip.Addr]bool, error) {
+	out := map[netip.Addr]bool{}
+	for _, s := range strings.FieldsFunc(list, func(r rune) bool { return r == ',' || r == ' ' }) {
+		a, err := netip.ParseAddr(s)
+		if err != nil {
+			return nil, fmt.Errorf("-self: %w", err)
+		}
+		out[a.Unmap()] = true
+	}
+	return out, nil
 }
 
 func envInt(k string, def int) int {

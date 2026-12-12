@@ -129,6 +129,14 @@ func (s *Store) Triage(ctx context.Context, id int64) (Triage, bool, error) {
 	return t, err == nil, err
 }
 
+func (s *Store) ForgetSource(ctx context.Context, ip string) (int64, error) {
+	res, err := s.db.ExecContext(ctx, `DELETE FROM incidents WHERE ip = ? OR key = ?`, ip, ip)
+	if err != nil {
+		return 0, err
+	}
+	return res.RowsAffected()
+}
+
 type Spend struct {
 	Calls        int
 	InputTokens  int64

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"html"
 	"log/slog"
+	"net/netip"
 	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
@@ -56,6 +57,7 @@ type Pipeline struct {
 	// Lines older than this are processed but never alerted on, so the
 	// first run's backfill of last week's log doesn't send a pile of alerts.
 	Quiet time.Duration
+	Self  map[netip.Addr]bool
 }
 
 func (p *Pipeline) Run(ctx context.Context, in <-chan source.Line) error {
@@ -106,6 +108,9 @@ func (p *Pipeline) Run(ctx context.Context, in <-chan source.Line) error {
 				volume[hour] = map[string]int{}
 			}
 			volume[hour][ev.Source]++
+			if ev.IP.IsValid() && p.Self[ev.IP.Unmap()] {
+				continue
+			}
 
 			for _, d := range p.Engine.Process(ev) {
 				p.handle(ctx, d)
