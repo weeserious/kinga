@@ -1,0 +1,8 @@
+id: database-port-probe
+title: Database port probe
+description: Attempts to reach common database and cache ports (MySQL, PostgreSQL, Redis, MongoDB, Elasticsearch, SQL Server, Memcached).
+severity: low
+attack: { technique: T1046, name: Network Service Discovery, tactic: Discovery }
+match:
+  kind: fw.block
+  port: ["3306", "5432", "6379", "27017", "9200", "1433", "11211"]

@@ -1,0 +1,11 @@
+id: web-direct-to-origin
+title: Request straight to the server's IP
+description: >
+  Every site here goes through Cloudflare. A request that arrives without passing through Cloudflare
+  came from something scanning IP ranges, not from a visitor. Counted once an hour per address.
+severity: low
+attack: { technique: T1595.001, name: "Active Scanning: Scanning IP Blocks", tactic: Reconnaissance }
+match:
+  kind: web.request
+  via: direct
+threshold: { count: 1, window: 1h, by: ip }

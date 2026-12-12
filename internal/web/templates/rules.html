@@ -1,0 +1,29 @@
+{{define "content"}}
+<h1 class="text-2xl font-extrabold text-navy">Detection rules</h1>
+<p class="mt-2 max-w-3xl text-sm text-muted">
+  Each rule is a small YAML file in the repo, mapped to a MITRE ATT&amp;CK technique. Every rule comes with
+  sample logs that must set it off and sample logs that must not, and CI checks both on every push.
+</p>
+
+<div class="mt-4 flex flex-wrap gap-2 text-xs">
+  {{range .Tactics}}<span class="border border-line bg-white px-2 py-1">{{.Name}} <span class="font-mono text-muted">{{.N}}</span></span>{{end}}
+</div>
+
+<div class="mt-6 space-y-3">
+{{$hits := .Hits}}
+{{range .Rules}}
+  <div id="{{.ID}}" class="border border-line bg-white p-4">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="px-2 py-0.5 text-xs font-bold {{sevClass .Severity}}">{{.Severity}}</span>
+      <span class="font-bold text-navy">{{.Title}}</span>
+      <a class="font-mono text-xs text-teal underline" href="{{.Attack.URL}}">{{.Attack.Technique}} {{.Attack.Name}}</a>
+      <span class="text-xs text-muted">{{.Attack.Tactic}}</span>
+      <span class="ml-auto font-mono text-xs text-muted">{{num (index $hits .ID)}} hits · 7 days</span>
+    </div>
+    {{if .Description}}<p class="mt-2 text-sm">{{.Description}}</p>{{end}}
+    <p class="mt-1 font-mono text-xs text-muted">{{.ID}}.yaml ·
+      {{if .Threshold}}{{.Threshold.Count}}{{if .Threshold.Distinct}} different {{.Threshold.Distinct}}s{{else}} events{{end}} per {{.Threshold.By}}{{else if .FirstSeen}}first time a {{.FirstSeen.By}} is seen{{else}}every match{{end}}</p>
+  </div>
+{{end}}
+</div>
+{{end}}

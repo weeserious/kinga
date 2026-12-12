@@ -1,0 +1,8 @@
+id: web-path-traversal
+title: Path traversal attempt
+description: A request trying to climb out of the web folder (../) or read system files such as /etc/passwd.
+severity: high
+attack: { technique: T1190, name: Exploit Public-Facing Application, tactic: Initial Access }
+match:
+  kind: web.request
+  path~: '\.\./|\.\.\\|/etc/(passwd|shadow)|/proc/self/|(?i)c:\\windows'

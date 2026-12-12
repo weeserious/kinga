@@ -1,0 +1,12 @@
+id: local-account-created
+title: New user account on the server
+description: >
+  A user account was added. Attackers who get in often add their own account to keep access. Package
+  installs add system accounts too; those (names starting with _ or systemd-) are left out.
+severity: high
+private: true
+attack: { technique: T1136.001, name: "Create Account: Local Account", tactic: Persistence }
+match:
+  kind: account.created
+except:
+  user~: '^(_|systemd-)'

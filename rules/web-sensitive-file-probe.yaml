@@ -1,0 +1,12 @@
+id: web-sensitive-file-probe
+title: Probe for secret files
+description: >
+  Requests for files that hold secrets when left on a web server by mistake: .env, .git, cloud
+  credentials, SSH keys, database dumps, backup copies.
+severity: medium
+attack: { technique: T1595.003, name: "Active Scanning: Wordlist Scanning", tactic: Reconnaissance }
+match:
+  kind: web.request
+  path~: '(?i)/\.(env|git|aws|ssh|svn|htpasswd|DS_Store|npmrc|docker)(/|$|\.|\?)|wp-config\.php|/id_(rsa|ed25519|ecdsa)|\.(sql|bak|old|swp)(\?|$)|/(credentials|secrets?)\.(json|ya?ml)'
+except:
+  status: ["200"]

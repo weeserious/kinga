@@ -1,0 +1,11 @@
+id: ssh-login-new-address
+title: SSH login from a new address
+description: >
+  A successful login from an address no login has come from in the last 30 days. Usually the owner on a
+  new network; if not, someone has a key that works.
+severity: high
+private: true
+attack: { technique: T1078, name: Valid Accounts, tactic: Initial Access }
+match:
+  kind: ssh.login
+first_seen: { by: ip, forget: 30d }

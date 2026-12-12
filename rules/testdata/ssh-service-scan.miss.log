@@ -1,0 +1,5 @@
+# source: auth
+2026-12-01T10:00:00.000000+00:00 vmi000000 sshd[1000]: Connection closed by 203.0.113.7 port 50001 [preauth]
+2026-12-01T10:00:30.000000+00:00 vmi000000 sshd[1001]: Connection closed by 203.0.113.7 port 50002 [preauth]
+2026-12-01T10:01:00.000000+00:00 vmi000000 sshd[1002]: Connection closed by 203.0.113.7 port 50003 [preauth]
+2026-12-01T10:01:30.000000+00:00 vmi000000 sshd[1003]: Connection closed by 203.0.113.7 port 50004 [preauth]

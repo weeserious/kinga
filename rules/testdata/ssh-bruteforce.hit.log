@@ -1,0 +1,11 @@
+# source: auth
+2026-12-01T10:00:00.000000+00:00 vmi000000 sshd[1000]: Connection closed by authenticating user root 203.0.113.7 port 40000 [preauth]
+2026-12-01T10:00:20.000000+00:00 vmi000000 sshd[1001]: Connection closed by authenticating user root 203.0.113.7 port 40001 [preauth]
+2026-12-01T10:00:40.000000+00:00 vmi000000 sshd[1002]: Connection closed by authenticating user root 203.0.113.7 port 40002 [preauth]
+2026-12-01T10:01:00.000000+00:00 vmi000000 sshd[1003]: Connection closed by authenticating user root 203.0.113.7 port 40003 [preauth]
+2026-12-01T10:01:20.000000+00:00 vmi000000 sshd[1004]: Connection closed by authenticating user root 203.0.113.7 port 40004 [preauth]
+2026-12-01T10:01:40.000000+00:00 vmi000000 sshd[1005]: Connection closed by authenticating user root 203.0.113.7 port 40005 [preauth]
+2026-12-01T10:02:00.000000+00:00 vmi000000 sshd[1006]: Invalid user admin0 from 203.0.113.7 port 41000
+2026-12-01T10:02:20.000000+00:00 vmi000000 sshd[1007]: Invalid user admin1 from 203.0.113.7 port 41001
+2026-12-01T10:02:40.000000+00:00 vmi000000 sshd[1008]: Invalid user admin2 from 203.0.113.7 port 41002
+2026-12-01T10:03:00.000000+00:00 vmi000000 sshd[1009]: Invalid user admin3 from 203.0.113.7 port 41003

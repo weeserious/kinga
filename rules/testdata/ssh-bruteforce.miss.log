@@ -1,0 +1,20 @@
+# source: auth
+2026-12-01T10:00:00.000000+00:00 vmi000000 sshd[1000]: Connection closed by authenticating user root 203.0.113.7 port 40000 [preauth]
+2026-12-01T10:00:30.000000+00:00 vmi000000 sshd[1001]: Connection closed by authenticating user root 203.0.113.7 port 40001 [preauth]
+2026-12-01T10:01:00.000000+00:00 vmi000000 sshd[1002]: Connection closed by authenticating user root 203.0.113.7 port 40002 [preauth]
+2026-12-01T10:01:30.000000+00:00 vmi000000 sshd[1003]: Connection closed by authenticating user root 203.0.113.7 port 40003 [preauth]
+2026-12-01T10:02:00.000000+00:00 vmi000000 sshd[1004]: Connection closed by authenticating user root 203.0.113.7 port 40004 [preauth]
+2026-12-01T10:02:30.000000+00:00 vmi000000 sshd[1005]: Connection closed by authenticating user root 203.0.113.7 port 40005 [preauth]
+2026-12-01T10:03:00.000000+00:00 vmi000000 sshd[1006]: Connection closed by authenticating user root 203.0.113.7 port 40006 [preauth]
+2026-12-01T10:03:30.000000+00:00 vmi000000 sshd[1007]: Connection closed by authenticating user root 203.0.113.7 port 40007 [preauth]
+2026-12-01T10:04:00.000000+00:00 vmi000000 sshd[1008]: Connection closed by authenticating user root 203.0.113.7 port 40008 [preauth]
+2026-12-01T21:06:40.000000+00:00 vmi000000 sshd[1100]: Invalid user test from 198.51.100.23 port 42000
+2026-12-01T21:13:20.000000+00:00 vmi000000 sshd[1101]: Invalid user test from 198.51.100.23 port 42001
+2026-12-01T21:20:00.000000+00:00 vmi000000 sshd[1102]: Invalid user test from 198.51.100.23 port 42002
+2026-12-01T21:26:40.000000+00:00 vmi000000 sshd[1103]: Invalid user test from 198.51.100.23 port 42003
+2026-12-01T21:33:20.000000+00:00 vmi000000 sshd[1104]: Invalid user test from 198.51.100.23 port 42004
+2026-12-01T21:40:00.000000+00:00 vmi000000 sshd[1105]: Invalid user test from 198.51.100.23 port 42005
+2026-12-01T21:46:40.000000+00:00 vmi000000 sshd[1106]: Invalid user test from 198.51.100.23 port 42006
+2026-12-01T21:53:20.000000+00:00 vmi000000 sshd[1107]: Invalid user test from 198.51.100.23 port 42007
+2026-12-01T22:00:00.000000+00:00 vmi000000 sshd[1108]: Invalid user test from 198.51.100.23 port 42008
+2026-12-01T22:06:40.000000+00:00 vmi000000 sshd[1109]: Invalid user test from 198.51.100.23 port 42009

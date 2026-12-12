@@ -1,0 +1,10 @@
+id: ssh-service-scan
+title: SSH service scan
+description: >
+  Connections that grab the SSH banner, or fail to agree on encryption, and leave without trying to
+  log in. Scanners do this to find out which SSH version is running.
+severity: low
+attack: { technique: T1046, name: Network Service Discovery, tactic: Discovery }
+match:
+  kind: ssh.probe
+threshold: { count: 5, window: 10m, by: ip }

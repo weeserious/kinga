@@ -1,0 +1,10 @@
+id: web-login-bruteforce
+title: Login form brute force
+description: Twenty or more login attempts from one address in five minutes on one of the demo apps.
+severity: medium
+attack: { technique: T1110, name: Brute Force, tactic: Credential Access }
+match:
+  kind: web.request
+  method: POST
+  path~: '(?i)^/(login|signin|account/login|admin/login|api/(v\d+/)?auth/(login|token))(\?|/|$)'
+threshold: { count: 20, window: 5m, by: ip }

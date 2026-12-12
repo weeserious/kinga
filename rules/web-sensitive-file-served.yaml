@@ -1,0 +1,11 @@
+id: web-sensitive-file-served
+title: Secret file served
+description: >
+  A request for a secret file (see "Probe for secret files") got a 200 back. That may mean the file was
+  actually handed out, so it needs checking straight away.
+severity: critical
+attack: { technique: T1552.001, name: "Unsecured Credentials: Credentials In Files", tactic: Credential Access }
+match:
+  kind: web.request
+  status: "200"
+  path~: '(?i)/\.(env|git|aws|ssh|svn|htpasswd|npmrc|docker)(/|$|\.|\?)|wp-config\.php|/id_(rsa|ed25519|ecdsa)|\.(sql|bak)(\?|$)|/(credentials|secrets?)\.(json|ya?ml)'

@@ -1,0 +1,10 @@
+id: web-command-injection
+title: Command injection attempt
+description: >
+  A request trying to make the server run a shell command (download and run a script, open a shell) or
+  to trigger Log4Shell.
+severity: high
+attack: { technique: T1190, name: Exploit Public-Facing Application, tactic: Initial Access }
+match:
+  kind: web.request
+  path~: '(?i)\$\{jndi:|;\s*(wget|curl|nc|bash|sh)(\s|\+)|\|\s*(sh|bash)\b|\$\((wget|curl|id|whoami|uname)|/bin/(ba)?sh|cmd\.exe|powershell'

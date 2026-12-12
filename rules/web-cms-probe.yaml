@@ -1,0 +1,10 @@
+id: web-cms-probe
+title: WordPress and PHP probe
+description: >
+  Requests for WordPress, phpMyAdmin and other PHP paths. None of the sites here run PHP, so every one
+  of these is a scanner trying known weak spots.
+severity: low
+attack: { technique: T1595.002, name: "Active Scanning: Vulnerability Scanning", tactic: Reconnaissance }
+match:
+  kind: web.request
+  path~: '(?i)/(wp-(login|admin|content|includes)|xmlrpc\.php|phpmyadmin|pma|vendor/phpunit|cgi-bin/)|\.php(\?|$)'

@@ -1,0 +1,9 @@
+id: web-404-burst
+title: Burst of missing pages
+description: Thirty or more "not found" responses to one address in a minute. Someone running through a list of paths to see what exists.
+severity: low
+attack: { technique: T1595.003, name: "Active Scanning: Wordlist Scanning", tactic: Reconnaissance }
+match:
+  kind: web.request
+  status: "404"
+threshold: { count: 30, window: 1m, by: ip }

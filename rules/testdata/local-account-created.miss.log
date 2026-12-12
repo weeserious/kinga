@@ -1,0 +1,3 @@
+# source: auth
+2026-12-01T10:00:00.000000+00:00 vmi000000 useradd[1000]: new user: name=_chrony, UID=111, GID=112, home=/var/lib/chrony, shell=/usr/sbin/nologin, from=none
+2026-12-01T10:00:01.000000+00:00 vmi000000 useradd[1001]: new user: name=systemd-coredump, UID=998, GID=998, home=/, shell=/usr/sbin/nologin, from=none

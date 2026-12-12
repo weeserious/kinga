@@ -1,0 +1,10 @@
+id: ssh-bruteforce
+title: SSH brute force
+description: >
+  Ten or more failed SSH attempts from one address within five minutes. Password logins are switched
+  off on this server, so most attempts end before a password is even asked for; they still count.
+severity: medium
+attack: { technique: T1110, name: Brute Force, tactic: Credential Access }
+match:
+  kind: [ssh.failed, ssh.invalid_user, ssh.preauth_close]
+threshold: { count: 10, window: 5m, by: ip }

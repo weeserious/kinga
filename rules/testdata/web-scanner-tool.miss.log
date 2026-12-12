@@ -1,0 +1,2 @@
+# source: web
+{"ClientHost": "172.70.1.10", "RequestHost": "portfolio.example.org", "RequestMethod": "GET", "RequestPath": "/", "DownstreamStatus": 200, "RouterName": "apps-portfolio@kubernetes", "StartUTC": "2026-12-01T10:00:00Z", "request_User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) AppleWebKit/605.1.15 Safari/605.1.15", "request_Cf-Connecting-Ip": "203.0.113.50"}

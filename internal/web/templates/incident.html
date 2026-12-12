@@ -1,0 +1,42 @@
+{{define "content"}}
+{{with .Incident}}
+<p class="text-sm"><a class="text-teal underline" href="/">← all incidents</a></p>
+<div class="mt-3 flex flex-wrap items-center gap-3">
+  <h1 class="text-2xl font-extrabold text-navy">Incident {{.ID}}</h1>
+  <span class="px-2 py-0.5 text-xs font-bold {{sevClass .Severity}}">{{.Severity}}</span>
+</div>
+<dl class="mt-4 grid grid-cols-2 gap-3 text-sm md:grid-cols-4">
+  <div class="border border-line bg-white p-3"><dt class="text-xs uppercase text-muted">Source</dt>
+    <dd class="mt-1 font-mono">{{if .Private}}owner (hidden){{else}}{{flag .Country}} {{if .IP}}{{maskIP .IP}}{{else}}{{.Key}}{{end}}{{end}}</dd></div>
+  <div class="border border-line bg-white p-3"><dt class="text-xs uppercase text-muted">First seen</dt><dd class="mt-1">{{when .First}}</dd></div>
+  <div class="border border-line bg-white p-3"><dt class="text-xs uppercase text-muted">Last seen</dt><dd class="mt-1">{{when .Last}}</dd></div>
+  <div class="border border-line bg-white p-3"><dt class="text-xs uppercase text-muted">Log events</dt><dd class="mt-1 font-mono">{{num .Events}}</dd></div>
+</dl>
+{{end}}
+
+<h2 class="mt-8 text-lg font-extrabold text-navy">Timeline</h2>
+<ol class="mt-3 space-y-3">
+{{$private := .Incident.Private}}
+{{range .Detections}}
+  <li class="border border-line bg-white p-4">
+    {{with rule .RuleID}}
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="px-2 py-0.5 text-xs font-bold {{sevClass .Severity}}">{{.Severity}}</span>
+      <a class="font-bold text-navy hover:underline" href="/rules#{{.ID}}">{{.Title}}</a>
+      <a class="font-mono text-xs text-teal underline" href="{{.Attack.URL}}">{{.Attack.Technique}}</a>
+      <span class="text-xs text-muted">{{.Attack.Tactic}}</span>
+    </div>
+    {{else}}<p class="font-bold">{{.RuleID}}</p>{{end}}
+    <p class="mt-1 text-xs text-muted">{{when .First}} – {{when .Last}} · fired {{num .Hits}}× · {{num .Events}} log events</p>
+    {{if and .Samples (not $private)}}
+    <details class="mt-2">
+      <summary class="cursor-pointer text-xs text-teal">Evidence ({{len .Samples}} log lines)</summary>
+      <pre class="mt-2 overflow-x-auto whitespace-pre-wrap break-all bg-slate-900 p-3 text-xs text-slate-100">{{range .Samples}}{{maskLine .}}
+{{end}}</pre>
+    </details>
+    {{end}}
+  </li>
+{{end}}
+</ol>
+{{if .Incident.Private}}<p class="mt-4 text-sm text-muted">This incident is about the server owner's own activity, so its addresses and log lines aren't shown.</p>{{end}}
+{{end}}

@@ -1,0 +1,10 @@
+id: container-api-probe
+title: Container platform probe
+description: >
+  Attempts to reach the Kubernetes API, the kubelet, etcd or the Docker API from the internet. Exposed
+  ones are a common way into clusters; here the firewall blocks them all.
+severity: medium
+attack: { technique: T1613, name: Container and Resource Discovery, tactic: Discovery }
+match:
+  kind: fw.block
+  port: ["6443", "10250", "10255", "2379", "2380", "2375", "2376"]

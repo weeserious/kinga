@@ -1,0 +1,3 @@
+# source: web
+{"ClientHost": "203.0.113.7", "RequestHost": "portfolio.example.org", "RequestMethod": "GET", "RequestPath": "/", "DownstreamStatus": 404, "RouterName": "apps-portfolio@kubernetes", "StartUTC": "2026-12-01T10:00:00Z", "request_User-Agent": "Mozilla/5.0"}
+{"ClientHost": "203.0.113.7", "RequestHost": "portfolio.example.org", "RequestMethod": "GET", "RequestPath": "/", "DownstreamStatus": 404, "RouterName": "apps-portfolio@kubernetes", "StartUTC": "2026-12-01T10:00:01Z", "request_User-Agent": "Mozilla/5.0"}

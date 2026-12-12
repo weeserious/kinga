@@ -1,0 +1,4 @@
+# source: web
+{"ClientHost": "172.70.1.10", "RequestHost": "portfolio.example.org", "RequestMethod": "GET", "RequestPath": "/projects/environment", "DownstreamStatus": 200, "RouterName": "apps-portfolio@kubernetes", "StartUTC": "2026-12-01T10:00:00Z", "request_User-Agent": "Mozilla/5.0", "request_Cf-Connecting-Ip": "203.0.113.50"}
+{"ClientHost": "172.70.1.10", "RequestHost": "portfolio.example.org", "RequestMethod": "GET", "RequestPath": "/about", "DownstreamStatus": 200, "RouterName": "apps-portfolio@kubernetes", "StartUTC": "2026-12-01T10:00:01Z", "request_User-Agent": "Mozilla/5.0", "request_Cf-Connecting-Ip": "203.0.113.50"}
+{"ClientHost": "172.70.1.10", "RequestHost": "portfolio.example.org", "RequestMethod": "GET", "RequestPath": "/.well-known/acme-challenge/x", "DownstreamStatus": 200, "RouterName": "apps-portfolio@kubernetes", "StartUTC": "2026-12-01T10:00:02Z", "request_User-Agent": "Mozilla/5.0", "request_Cf-Connecting-Ip": "203.0.113.50"}

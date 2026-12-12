@@ -1,0 +1,2 @@
+# source: auth
+2026-12-01T10:00:00.000000+00:00 vmi000000 useradd[1000]: new user: name=backdoor, UID=1001, GID=1001, home=/home/backdoor, shell=/bin/bash, from=/dev/pts/0

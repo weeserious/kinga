@@ -1,0 +1,7 @@
+# source: auth
+# expect: 1
+2026-12-01T10:00:00.000000+00:00 vmi000000 sshd[1000]: Accepted publickey for root from 203.0.113.7 port 1335 ssh2: ED25519 SHA256:AAAAexampleexampleexampleexampleexampleexa
+2026-12-01T11:00:00.000000+00:00 vmi000000 sshd[1001]: Accepted publickey for root from 203.0.113.7 port 1336 ssh2: ED25519 SHA256:AAAAexampleexampleexampleexampleexampleexa
+2026-12-01T12:00:00.000000+00:00 vmi000000 sshd[1002]: Accepted publickey for root from 203.0.113.7 port 1337 ssh2: ED25519 SHA256:AAAAexampleexampleexampleexampleexampleexa
+2026-12-01T13:00:00.000000+00:00 vmi000000 sshd[1003]: Accepted publickey for root from 203.0.113.7 port 1338 ssh2: ED25519 SHA256:AAAAexampleexampleexampleexampleexampleexa
+2026-12-01T14:00:00.000000+00:00 vmi000000 sshd[1004]: Accepted publickey for root from 203.0.113.7 port 1339 ssh2: ED25519 SHA256:AAAAexampleexampleexampleexampleexampleexa

@@ -1,0 +1,7 @@
+id: fail2ban-ban
+title: Address banned by fail2ban
+description: fail2ban saw repeated failed SSH logins from an address and blocked it for an hour.
+severity: low
+attack: { technique: T1110, name: Brute Force, tactic: Credential Access }
+match:
+  kind: f2b.ban

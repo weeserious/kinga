@@ -1,0 +1,10 @@
+id: web-spring-actuator-probe
+title: Spring Boot actuator probe
+description: >
+  Requests for Spring Boot's admin endpoints (/actuator/env, /heapdump, /jolokia), which leak secrets
+  when left open. Two of the apps here are Spring Boot; these paths are blocked for them.
+severity: medium
+attack: { technique: T1595.002, name: "Active Scanning: Vulnerability Scanning", tactic: Reconnaissance }
+match:
+  kind: web.request
+  path~: '(?i)^/(actuator|manage|management)(/|$)|^/(env|heapdump|jolokia|trace|configprops|gateway/routes)(/|$|\?)'

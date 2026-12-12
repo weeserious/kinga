@@ -1,0 +1,12 @@
+id: port-scan
+title: Port scan
+description: >
+  One address tried ten or more different closed ports within an hour, mapping what this server runs.
+  The firewall dropped every packet. Most scanners here go slowly, a few ports at a time, to stay under
+  "many ports in a minute" rules; the first version of this rule, 15 ports in 2 minutes, caught none of
+  them in a day of real traffic.
+severity: low
+attack: { technique: T1046, name: Network Service Discovery, tactic: Discovery }
+match:
+  kind: fw.block
+threshold: { count: 10, window: 1h, by: ip, distinct: port }

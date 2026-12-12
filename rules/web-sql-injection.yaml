@@ -1,0 +1,8 @@
+id: web-sql-injection
+title: SQL injection attempt
+description: A request with SQL in it, trying to change the database query behind the page.
+severity: high
+attack: { technique: T1190, name: Exploit Public-Facing Application, tactic: Initial Access }
+match:
+  kind: web.request
+  path~: '(?i)union(\s|\+|/\*.*?\*/)+(all(\s|\+)+)?select|''\s*(or|and)\s+''?\d+''?\s*=\s*''?\d|(sleep|pg_sleep|benchmark)\s*\(|information_schema|xp_cmdshell|waitfor(\s|\+)+delay'

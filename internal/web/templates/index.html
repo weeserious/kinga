@@ -1,0 +1,76 @@
+{{define "content"}}
+<section>
+  <h1 class="text-2xl font-extrabold text-navy">What's attacking this server right now</h1>
+  <p class="mt-2 max-w-3xl text-sm text-muted">
+    Kinga reads this server's own logs (SSH, the firewall, fail2ban and every web request) and runs
+    {{.RuleCount}} detection rules over them, each mapped to MITRE ATT&amp;CK. Hits from the same address
+    are grouped into one incident. Nothing here is simulated: this is real traffic from the internet.
+  </p>
+</section>
+
+<section class="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+  {{with .Summary}}
+  <div class="border border-line bg-white p-4"><p class="text-xs uppercase text-muted">Log events, 24 h</p><p class="mt-1 text-2xl font-extrabold text-navy">{{num (sum .Events)}}</p></div>
+  <div class="border border-line bg-white p-4"><p class="text-xs uppercase text-muted">Incidents, 24 h</p><p class="mt-1 text-2xl font-extrabold text-navy">{{num .Incidents}}</p></div>
+  <div class="border border-line bg-white p-4"><p class="text-xs uppercase text-muted">Attacking addresses</p><p class="mt-1 text-2xl font-extrabold text-navy">{{num .Sources}}</p></div>
+  <div class="border border-line bg-white p-4"><p class="text-xs uppercase text-muted">High severity</p><p class="mt-1 text-2xl font-extrabold {{if .High}}text-red-700{{else}}text-navy{{end}}">{{num .High}}</p></div>
+  {{end}}
+</section>
+
+<section class="mt-6 grid gap-3 md:grid-cols-2">
+  <div class="border border-line bg-white p-4">
+    <p class="text-sm font-bold text-navy">Log events per hour <span class="font-normal text-muted">· last 48 h</span></p>
+    <svg viewBox="0 0 480 80" class="mt-3 h-20 w-full" preserveAspectRatio="none" role="img" aria-label="Log events per hour">
+      {{range bars .Events}}<rect x="{{.X}}" y="{{.Y}}" width="{{.W}}" height="{{.H}}" fill="#1e3a5f"><title>{{.N}}</title></rect>{{end}}
+    </svg>
+  </div>
+  <div class="border border-line bg-white p-4">
+    <p class="text-sm font-bold text-navy">New incidents per hour <span class="font-normal text-muted">· last 48 h</span></p>
+    <svg viewBox="0 0 480 80" class="mt-3 h-20 w-full" preserveAspectRatio="none" role="img" aria-label="New incidents per hour">
+      {{range bars .Opened}}<rect x="{{.X}}" y="{{.Y}}" width="{{.W}}" height="{{.H}}" fill="#0f766e"><title>{{.N}}</title></rect>{{end}}
+    </svg>
+  </div>
+</section>
+
+<section class="mt-6 grid gap-3 md:grid-cols-2">
+  <div class="border border-line bg-white p-4">
+    <p class="text-sm font-bold text-navy">Rules firing most <span class="font-normal text-muted">· 7 days</span></p>
+    <ul class="mt-3 space-y-1 text-sm">
+      {{range .TopRules}}<li class="flex justify-between gap-3"><a class="hover:underline" href="/rules#{{.Rule.ID}}">{{.Rule.Title}} <span class="font-mono text-xs text-muted">{{.Rule.Attack.Technique}}</span></a><span class="font-mono">{{num .N}}</span></li>
+      {{else}}<li class="text-muted">Nothing yet.</li>{{end}}
+    </ul>
+  </div>
+  <div class="border border-line bg-white p-4">
+    <p class="text-sm font-bold text-navy">Where attacks come from <span class="font-normal text-muted">· addresses, 7 days</span></p>
+    <ul class="mt-3 space-y-1 text-sm">
+      {{range .Countries}}<li class="flex justify-between"><span>{{flag .Name}} {{.Name}}</span><span class="font-mono">{{num .N}}</span></li>
+      {{else}}<li class="text-muted">No country data yet.</li>{{end}}
+    </ul>
+  </div>
+</section>
+
+<section class="mt-8">
+  <h2 class="text-lg font-extrabold text-navy">Latest incidents</h2>
+  <div class="mt-3 overflow-x-auto border border-line bg-white">
+    <table class="w-full text-left text-sm">
+      <thead class="bg-slate-50 text-xs uppercase text-muted">
+        <tr><th class="px-3 py-2">#</th><th class="px-3 py-2">Last seen</th><th class="px-3 py-2">Source</th><th class="px-3 py-2">Severity</th><th class="px-3 py-2">What happened</th><th class="px-3 py-2 text-right">Events</th></tr>
+      </thead>
+      <tbody>
+      {{range .Incidents}}
+        <tr class="border-t border-line align-top hover:bg-slate-50">
+          <td class="px-3 py-2"><a class="font-mono text-teal underline" href="/incidents/{{.ID}}">{{.ID}}</a></td>
+          <td class="whitespace-nowrap px-3 py-2" title="{{when .Last}}">{{ago .Last}}</td>
+          <td class="whitespace-nowrap px-3 py-2 font-mono text-xs">{{if .Private}}<span class="text-muted">owner (hidden)</span>{{else}}{{flag .Country}} {{if .IP}}{{maskIP .IP}}{{else}}{{.Key}}{{end}}{{end}}</td>
+          <td class="px-3 py-2"><span class="px-2 py-0.5 text-xs font-bold {{sevClass .Severity}}">{{.Severity}}</span></td>
+          <td class="px-3 py-2">{{range $i, $id := .Rules}}{{if $i}}, {{end}}{{with rule $id}}{{.Title}}{{else}}{{$id}}{{end}}{{end}}</td>
+          <td class="px-3 py-2 text-right font-mono">{{num .Events}}</td>
+        </tr>
+      {{else}}
+        <tr><td colspan="6" class="px-3 py-6 text-center text-muted">No incidents yet.</td></tr>
+      {{end}}
+      </tbody>
+    </table>
+  </div>
+</section>
+{{end}}
