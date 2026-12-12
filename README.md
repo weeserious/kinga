@@ -10,6 +10,10 @@ demos. Addresses are masked and the server's own details are hidden.
 
 *Kinga* is Swahili for protection.
 
+![How Kinga works](docs/architecture.png)
+
+![The dashboard: log events, incidents, top rules and countries](docs/dashboard.png)
+
 ## What it reads
 
 | Source | What's in it |
@@ -37,6 +41,8 @@ match:
   kind: ssh.invalid_user
 threshold: { count: 5, window: 10m, by: ip, distinct: user }
 ```
+
+![The rules page](docs/rules.png)
 
 A rule can fire on every match, on a count within a time window (optionally counting
 distinct values: ten different ports, not ten packets), or the first time a value is seen
@@ -67,6 +73,8 @@ ports, but slowly, a few at a time. The rule is now 10 ports in an hour, and cat
 60 of them.
 
 ## Incidents and alerts
+
+![An incident: one scanner probing for secret files, admin consoles and Spring endpoints within seconds](docs/incident.png)
 
 Detections from the same address are grouped into one incident until the address has
 been quiet for an hour, so a scan that turns into a probe and then an exploit attempt
