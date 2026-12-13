@@ -154,7 +154,8 @@ is no unblock button on the dashboard, because the dashboard is public and has n
 
 1. On the server, as root: `sh deploy/host/install.sh`. It installs `ipset`, creates
    `/var/lib/kinga` owned by the pod's user and `/etc/kinga/allow`, and starts a systemd
-   path unit (runs when the file changes) and a timer (runs every minute and after a reboot).
+   timer that applies the file every minute and after a reboot. (A path unit that ran on
+   every change was tried first, but on this server k3s has used up the inotify instances.)
 2. Put your own address in `/etc/kinga/allow` if it doesn't change often.
 3. For Cloudflare: make an API token with **Zone > Firewall Services > Edit** for the zone,
    and save it as a secret:

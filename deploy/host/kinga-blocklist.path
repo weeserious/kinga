@@ -1,9 +1,0 @@
-[Unit]
-Description=Watch Kinga's block list
-
-[Path]
-PathChanged=/var/lib/kinga/blocklist
-Unit=kinga-blocklist.service
-
-[Install]
-WantedBy=multi-user.target
