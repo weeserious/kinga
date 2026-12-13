@@ -101,3 +101,63 @@ func TestPages(t *testing.T) {
 		t.Errorf("rules: %d", code)
 	}
 }
+
+func TestBlockShown(t *testing.T) {
+	rs, err := rules.Load(rulepack.FS)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var sqli *rules.Rule
+	for _, r := range rs {
+		if r.ID == "web-sql-injection" {
+			sqli = r
+		}
+	}
+	st, err := store.Open(filepath.Join(t.TempDir(), "k.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	now := time.Date(2026, 12, 12, 10, 0, 0, 0, time.UTC)
+	ctx := context.Background()
+	attacker := netip.MustParseAddr("203.0.113.77")
+	out, err := st.Record(ctx, engine.Detection{Rule: sqli, Time: now.Add(-time.Minute), IP: attacker, Key: attacker.String(), Count: 1}, "NL")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.AddBlock(ctx, store.Block{IP: attacker.String(), IncidentID: out.Incident.ID, RuleID: sqli.ID,
+		At: now.Add(-time.Minute), Until: now.Add(24 * time.Hour)}); err != nil {
+		t.Fatal(err)
+	}
+	s := &Server{Store: st, Rules: rs, Log: slog.New(slog.NewTextHandler(io.Discard, nil)), Now: func() time.Time { return now }, Blocking: true}
+	h, err := s.Handler()
+	if err != nil {
+		t.Fatal(err)
+	}
+	get := func(path string) string {
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
+		if rec.Code != 200 {
+			t.Fatalf("%s: %d", path, rec.Code)
+		}
+		return rec.Body.String()
+	}
+	for _, path := range []string{"/", "/incidents/1"} {
+		body := get(path)
+		if !strings.Contains(body, ">blocked<") {
+			t.Errorf("%s does not show the block", path)
+		}
+		if strings.Contains(body, "203.0.113.77") {
+			t.Errorf("%s shows the full address", path)
+		}
+	}
+	if body := get("/"); !strings.Contains(body, "Blocked now") {
+		t.Error("index has no blocked count")
+	}
+	if _, err := st.LiftBlocks(ctx, attacker.String(), now); err != nil {
+		t.Fatal(err)
+	}
+	if body := get("/incidents/1"); !strings.Contains(body, "block lifted") {
+		t.Error("a lifted block should say so")
+	}
+}

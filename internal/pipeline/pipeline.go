@@ -12,6 +12,7 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus"
 
+	"github.com/weeserious/kinga/internal/block"
 	"github.com/weeserious/kinga/internal/engine"
 	"github.com/weeserious/kinga/internal/geo"
 	"github.com/weeserious/kinga/internal/notify"
@@ -58,6 +59,15 @@ type Pipeline struct {
 	// first run's backfill of last week's log doesn't send a pile of alerts.
 	Quiet time.Duration
 	Self  map[netip.Addr]bool
+	Block *block.Blocker
+	Zone  *time.Location
+}
+
+func (p *Pipeline) zone() *time.Location {
+	if p.Zone != nil {
+		return p.Zone
+	}
+	return time.UTC
 }
 
 func (p *Pipeline) Run(ctx context.Context, in <-chan source.Line) error {
@@ -127,6 +137,12 @@ func (p *Pipeline) handle(ctx context.Context, d engine.Detection) {
 		return
 	}
 	inc := out.Incident
+	var dec block.Decision
+	if p.Block != nil {
+		if dec, err = p.Block.Consider(ctx, d, inc); err != nil {
+			p.Log.Warn("block", "incident", inc.ID, "err", err)
+		}
+	}
 	if inc.Severity < p.AlertAt || !out.Escalated {
 		return
 	}
@@ -135,7 +151,7 @@ func (p *Pipeline) handle(ctx context.Context, d engine.Detection) {
 		_ = p.Store.MarkAlerted(ctx, inc.ID, inc.Severity)
 		return
 	}
-	if err := p.Notify.Send(ctx, p.message(d, inc)); err != nil {
+	if err := p.Notify.Send(ctx, p.message(d, inc, dec)); err != nil {
 		alertsSent.WithLabelValues("failed").Inc()
 		p.Log.Warn("alert not sent", "incident", inc.ID, "err", err)
 		return
@@ -146,7 +162,7 @@ func (p *Pipeline) handle(ctx context.Context, d engine.Detection) {
 
 // message is the Telegram text. It goes only to the owner, so unlike the
 // public page it shows the full address.
-func (p *Pipeline) message(d engine.Detection, inc store.Incident) string {
+func (p *Pipeline) message(d engine.Detection, inc store.Incident, dec block.Decision) string {
 	who := inc.Key
 	if inc.Country != "" {
 		who += " (" + inc.Country + ")"
@@ -155,6 +171,9 @@ func (p *Pipeline) message(d engine.Detection, inc store.Incident) string {
 		html.EscapeString(inc.Severity.String()), html.EscapeString(d.Rule.Title),
 		html.EscapeString(d.Rule.Attack.Technique), html.EscapeString(d.Rule.Attack.Tactic),
 		html.EscapeString(who))
+	if dec.Blocked {
+		msg += "\nblocked until " + html.EscapeString(dec.Block.Until.In(p.zone()).Format("2 Jan 15:04"))
+	}
 	if p.PublicURL != "" {
 		msg += fmt.Sprintf("\n%s/incidents/%d", p.PublicURL, inc.ID)
 	}

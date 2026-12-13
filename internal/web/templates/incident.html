@@ -13,6 +13,14 @@
   <div class="border border-line bg-white p-3"><dt class="text-xs uppercase text-muted">Log events</dt><dd class="mt-1 font-mono">{{num .Events}}</dd></div>
 </dl>
 {{end}}
+{{with .Block}}
+<p class="mt-3 inline-block border border-line bg-white px-3 py-2 text-sm">
+  {{if eq $.BlockState "active"}}<span class="bg-slate-800 px-2 py-0.5 text-xs font-bold text-white">blocked</span> until {{when .Until}}
+  {{else if eq $.BlockState "lifted"}}<span class="bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-700">block lifted</span> {{when .Lifted}}
+  {{else}}<span class="bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-700">block ended</span> {{when .Until}}{{end}}
+  · blocked {{when .At}}
+</p>
+{{end}}
 
 {{with .Summary}}
 <section class="mt-6 border border-line bg-white p-4">

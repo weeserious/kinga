@@ -1,0 +1,48 @@
+#!/bin/sh
+set -eu
+
+LIST=${KINGA_BLOCKLIST:-/var/lib/kinga/blocklist}
+ALLOW=${KINGA_ALLOW:-/etc/kinga/allow}
+MAX=${KINGA_MAX:-5000}
+
+V4='^([0-9]{1,3}\.){3}[0-9]{1,3}$'
+V6='^[0-9a-fA-F]{0,4}(:[0-9a-fA-F]{0,4}){2,7}$'
+V4NET='^([0-9]{1,3}\.){3}[0-9]{1,3}(/[0-9]{1,2})?$'
+V6NET='^[0-9a-fA-F]{0,4}(:[0-9a-fA-F]{0,4}){2,7}(/[0-9]{1,3})?$'
+
+entries() {
+	[ -f "$2" ] || return 0
+	tr -d '\r' < "$2" | sed 's/[[:space:]]//g' | grep -E "$1" | head -n "$MAX" || true
+}
+
+fill() {
+	name=$1 family=$2 pattern=$3 file=$4
+	ipset create "$name" hash:net family "$family" -exist
+	ipset create "$name-new" hash:net family "$family" -exist
+	ipset flush "$name-new"
+	entries "$pattern" "$file" | while IFS= read -r a; do
+		case "$a" in
+			0.*|127.*|::|::1) continue ;;
+		esac
+		ipset add "$name-new" "$a" -exist 2>/dev/null || echo "kinga-blocklist: skipped $a" >&2
+	done
+	ipset swap "$name-new" "$name"
+	ipset destroy "$name-new"
+}
+
+rule() {
+	tool=$1 block=$2 allow=$3
+	command -v "$tool" >/dev/null 2>&1 || return 0
+	if ! "$tool" -w -t raw -C PREROUTING -m set --match-set "$block" src -m set ! --match-set "$allow" src -j DROP 2>/dev/null; then
+		"$tool" -w -t raw -I PREROUTING -m set --match-set "$block" src -m set ! --match-set "$allow" src -j DROP
+	fi
+}
+
+fill kinga-allow4 inet "$V4NET" "$ALLOW"
+fill kinga-allow6 inet6 "$V6NET" "$ALLOW"
+fill kinga4 inet "$V4" "$LIST"
+fill kinga6 inet6 "$V6" "$LIST"
+rule iptables kinga4 kinga-allow4
+rule ip6tables kinga6 kinga-allow6
+
+echo "kinga-blocklist: $(ipset list kinga4 -terse | awk '/Number of entries/ {print $4}') v4, $(ipset list kinga6 -terse | awk '/Number of entries/ {print $4}') v6 blocked"

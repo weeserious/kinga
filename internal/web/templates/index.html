@@ -4,17 +4,19 @@
   <p class="mt-2 max-w-3xl text-sm text-muted">
     Kinga reads this server's own logs (SSH, the firewall, fail2ban and every web request) and runs
     {{.RuleCount}} detection rules over them, each mapped to MITRE ATT&amp;CK. Hits from the same address
-    are grouped into one incident. Nothing here is simulated: this is real traffic from the internet.
+    are grouped into one incident.{{if .Blocking}} Addresses behind high and critical incidents are blocked
+    for a day, and for a week if they come back.{{end}} Nothing here is simulated: this is real traffic from the internet.
   </p>
 </section>
 
-<section class="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+<section class="mt-6 grid grid-cols-2 gap-3 {{if .Blocking}}md:grid-cols-5{{else}}md:grid-cols-4{{end}}">
   {{with .Summary}}
   <div class="border border-line bg-white p-4"><p class="text-xs uppercase text-muted">Log events, 24 h</p><p class="mt-1 text-2xl font-extrabold text-navy">{{num (sum .Events)}}</p></div>
   <div class="border border-line bg-white p-4"><p class="text-xs uppercase text-muted">Incidents, 24 h</p><p class="mt-1 text-2xl font-extrabold text-navy">{{num .Incidents}}</p></div>
   <div class="border border-line bg-white p-4"><p class="text-xs uppercase text-muted">Attacking addresses</p><p class="mt-1 text-2xl font-extrabold text-navy">{{num .Sources}}</p></div>
   <div class="border border-line bg-white p-4"><p class="text-xs uppercase text-muted">High severity</p><p class="mt-1 text-2xl font-extrabold {{if .High}}text-red-700{{else}}text-navy{{end}}">{{num .High}}</p></div>
   {{end}}
+  {{if .Blocking}}<div class="border border-line bg-white p-4"><p class="text-xs uppercase text-muted">Blocked now</p><p class="mt-1 text-2xl font-extrabold text-navy">{{num .ActiveBlocks}}</p></div>{{end}}
 </section>
 
 <section class="mt-6 grid gap-3 md:grid-cols-2">
@@ -62,7 +64,7 @@
           <td class="px-3 py-2"><a class="font-mono text-teal underline" href="/incidents/{{.ID}}">{{.ID}}</a></td>
           <td class="whitespace-nowrap px-3 py-2" title="{{when .Last}}">{{ago .Last}}</td>
           <td class="whitespace-nowrap px-3 py-2 font-mono text-xs">{{if .Private}}<span class="text-muted">owner (hidden)</span>{{else}}{{if .Country}}{{.Country}} · {{end}}{{if .IP}}{{maskIP .IP}}{{else}}{{.Key}}{{end}}{{end}}</td>
-          <td class="px-3 py-2"><span class="px-2 py-0.5 text-xs font-bold {{sevClass .Severity}}">{{.Severity}}</span></td>
+          <td class="whitespace-nowrap px-3 py-2"><span class="px-2 py-0.5 text-xs font-bold {{sevClass .Severity}}">{{.Severity}}</span>{{if index $.Blocked .ID}} <span class="bg-slate-800 px-2 py-0.5 text-xs font-bold text-white">blocked</span>{{end}}</td>
           <td class="px-3 py-2">{{range $i, $id := .Rules}}{{if $i}}, {{end}}{{with rule $id}}{{.Title}}{{else}}{{$id}}{{end}}{{end}}</td>
           <td class="px-3 py-2 text-right font-mono">{{num .Events}}</td>
         </tr>

@@ -26,12 +26,13 @@ import (
 var templateFS embed.FS
 
 type Server struct {
-	Store *store.Store
-	Rules []*rules.Rule
-	Log   *slog.Logger
-	Zone  *time.Location // times are shown in this zone
-	Repo  string         // link to the source code
-	Now   func() time.Time
+	Store    *store.Store
+	Rules    []*rules.Rule
+	Log      *slog.Logger
+	Zone     *time.Location // times are shown in this zone
+	Repo     string         // link to the source code
+	Now      func() time.Time
+	Blocking bool
 
 	byID map[string]*rules.Rule
 	tmpl map[string]*template.Template
@@ -149,6 +150,20 @@ func (s *Server) index(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, err)
 		return
 	}
+	ids := make([]int64, 0, len(incidents))
+	for _, i := range incidents {
+		ids = append(ids, i.ID)
+	}
+	blocked, err := s.Store.BlockedIncidents(ctx, ids, now)
+	if err != nil {
+		s.fail(w, err)
+		return
+	}
+	activeBlocks, err := s.Store.ActiveBlockCount(ctx, now)
+	if err != nil {
+		s.fail(w, err)
+		return
+	}
 	var top []ruleCount
 	for id, n := range hits {
 		if rl := s.byID[id]; rl != nil {
@@ -162,7 +177,7 @@ func (s *Server) index(w http.ResponseWriter, r *http.Request) {
 	s.render(w, "index", map[string]any{
 		"Title": "", "Repo": s.Repo, "Summary": sum, "Incidents": incidents,
 		"Events": events, "Opened": opened, "TopRules": top, "Countries": countries,
-		"RuleCount": len(s.Rules),
+		"RuleCount": len(s.Rules), "Blocking": s.Blocking, "Blocked": blocked, "ActiveBlocks": activeBlocks,
 	})
 }
 
@@ -183,6 +198,20 @@ func (s *Server) incident(w http.ResponseWriter, r *http.Request) {
 	}
 	data := map[string]any{
 		"Title": fmt.Sprintf("Incident %d", inc.ID), "Repo": s.Repo, "Incident": inc, "Detections": dets,
+	}
+	if blk, ok, err := s.Store.IncidentBlock(r.Context(), inc.ID); err != nil {
+		s.fail(w, err)
+		return
+	} else if ok && !inc.Private {
+		state := "expired"
+		switch {
+		case !blk.Lifted.IsZero():
+			state = "lifted"
+		case blk.Active(s.Now()):
+			state = "active"
+		}
+		data["Block"] = blk
+		data["BlockState"] = state
 	}
 	if !inc.Private {
 		t, ok, err := s.Store.Triage(r.Context(), inc.ID)

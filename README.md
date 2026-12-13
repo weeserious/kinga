@@ -3,7 +3,8 @@
 A small security monitoring service (a one-person SOC) for a Linux server running
 Kubernetes. It reads the server's own logs as they are written, runs detection rules
 mapped to MITRE ATT&CK over them, groups what it finds into incidents per attacker,
-sends serious ones to Telegram, and shows everything on a public dashboard.
+sends serious ones to Telegram, blocks the worst at Cloudflare and on the server's
+firewall, and shows everything on a public dashboard.
 
 **Live:** https://soc.elkardev.co.ke. Real traffic hitting the server that runs my
 demos. Addresses are masked and the server's own details are hidden.
@@ -83,6 +84,87 @@ out when an incident first reaches high or critical, not again for the same leve
 When Kinga starts for the first time it reads the existing logs too, but doesn't alert
 on anything older than 15 minutes.
 
+## Blocking
+
+When an incident reaches high or critical, Kinga blocks the address behind it. A first
+block lasts 24 hours. An address that was blocked in the last 30 days gets 7 days.
+
+![The dashboard with blocking on (a local test run on the rule samples)](docs/blocking.png)
+
+The block goes to two places, because the attacks come in two ways:
+
+| Where | Why | How |
+|---|---|---|
+| Cloudflare | Web requests reach the server from Cloudflare's addresses, so a firewall on the server can't tell attackers apart. | An IP Access Rule through the Cloudflare API, removed again when the block ends. |
+| The server's firewall | SSH, port scans and requests sent straight to the server's IP don't pass through Cloudflare. | Kinga writes the blocked addresses to a file. A small root service on the host turns the file into an `ipset` and one `DROP` rule. |
+
+The Kinga pod stays an unprivileged user with no network rights. It never runs a firewall
+command. The host script ([`deploy/host/kinga-blocklist`](deploy/host/kinga-blocklist))
+only accepts single addresses, one per line. It skips anything else, including ranges like
+`0.0.0.0/0`, loopback and anything that looks like a shell command. It also skips
+everything listed in `/etc/kinga/allow`, a file the pod can't touch. So if the pod were
+taken over, the worst it could do is block some single addresses. It couldn't block every
+address or lock the owner out.
+
+**What is never blocked:**
+
+- The owner's own activity. Rules marked `private` (logins, new accounts, password changes)
+  never cause a block, even at critical.
+- The server's own addresses, private and reserved ranges, and Cloudflare's ranges.
+- Anything in `KINGA_BLOCK_ALLOW` (for example your home or office address).
+- Old lines. On a first start Kinga reads the existing logs, but it doesn't block anything
+  older than 15 minutes.
+
+There is a ceiling (`KINGA_BLOCK_MAX`, 2000 by default). Past it, Kinga stops adding blocks
+and logs a warning instead of growing the list forever. If Cloudflare is down, the server
+block still goes in and the Cloudflare one is tried again every 30 seconds.
+
+The Telegram alert says when an address was blocked and until when. On the public page,
+incidents show a `blocked` badge, and the incident page shows when the block ends or was
+lifted.
+
+![An incident whose source is blocked](docs/incident-blocked.png)
+
+### Lifting a block
+
+```
+kubectl -n kinga exec deploy/kinga -- /kinga blocks                 # list blocks
+kubectl -n kinga exec deploy/kinga -- /kinga unblock 203.0.113.7    # lift one
+```
+
+`unblock` marks the block as lifted. Within a minute the running service removes the
+Cloudflare rule and rewrites the file, and the host drops the address from the set. There
+is no unblock button on the dashboard, because the dashboard is public and has no login.
+
+### How it was tested
+
+- `go test ./...` covers what gets blocked and what doesn't (every case in the list
+  above), a second block for an address that's already blocked, longer blocks for repeat
+  offenders, expiry, lifting, the ceiling, Cloudflare being down and coming back, and the
+  Cloudflare client against a fake API (IPv4, IPv6, an address that already has a rule,
+  a rule that's already gone, a bad token). One test runs a real SQL injection log line
+  through the whole pipeline and checks the alert and the block file.
+- The host script was run in a container with firewall rights. A second container could
+  ping it, then got 100% packet loss once its address was in the file, then could ping
+  again once its address was put in the allow file. Run twice, the script adds one rule,
+  not two. Given a file with `0.0.0.0/0`, `::/0`, `127.0.0.1`, `999.1.1.1`,
+  `1.2.3.4; rm -rf /` and `$(reboot)`, it blocked none of them.
+
+### Turning it on
+
+1. On the server, as root: `sh deploy/host/install.sh`. It installs `ipset`, creates
+   `/var/lib/kinga` owned by the pod's user and `/etc/kinga/allow`, and starts a systemd
+   path unit (runs when the file changes) and a timer (runs every minute and after a reboot).
+2. Put your own address in `/etc/kinga/allow` if it doesn't change often.
+3. For Cloudflare: make an API token with **Zone > Firewall Services > Edit** for the zone,
+   and save it as a secret:
+   `kubectl -n kinga create secret generic kinga-cloudflare --from-literal=CLOUDFLARE_API_TOKEN=... --from-literal=CLOUDFLARE_ZONE_ID=...`
+4. In the platform repo, set `block.enabled: true` in `apps/kinga.yaml`
+   (`block.allow` takes addresses that must never be blocked).
+
+Without the token, only the server block is used. With neither the token nor the file,
+blocks are only recorded and shown, which is a safe way to watch what it would do first.
+
 ## What the public page hides
 
 - Attacking addresses are cut to their network: `203.0.113.x`.
@@ -149,7 +231,9 @@ go run ./cmd/kinga -auth /var/log/auth.log -ufw /var/log/ufw.log -db kinga.db
 
 Settings are flags or environment variables (`KINGA_AUTH_LOG`, `KINGA_UFW_LOG`,
 `KINGA_FAIL2BAN_LOG`, `KINGA_TRAEFIK`, `KINGA_ALERT_AT`, `TELEGRAM_TOKEN`,
-`TELEGRAM_CHAT_ID`, `KINGA_TRIAGE=on`, `ANTHROPIC_API_KEY`, `KINGA_TRIAGE_MODEL`,
+`TELEGRAM_CHAT_ID`, `KINGA_BLOCK=on`, `KINGA_BLOCK_AT`, `KINGA_BLOCK_FOR`, `KINGA_BLOCK_REPEAT`,
+`KINGA_BLOCK_MAX`, `KINGA_BLOCK_FILE`, `KINGA_BLOCK_ALLOW`, `CLOUDFLARE_API_TOKEN`,
+`CLOUDFLARE_ZONE_ID`, `KINGA_TRIAGE=on`, `ANTHROPIC_API_KEY`, `KINGA_TRIAGE_MODEL`,
 `KINGA_TRIAGE_EFFORT`, `KINGA_TRIAGE_MIN`, `KINGA_TRIAGE_PER_DAY`; see
 `cmd/kinga/main.go`). In the cluster it is deployed by the
 [platform](https://github.com/weeserious/platform) repo (`charts/kinga`).

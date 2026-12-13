@@ -1,0 +1,10 @@
+[Unit]
+Description=Reapply Kinga's block list every minute
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=1min
+Unit=kinga-blocklist.service
+
+[Install]
+WantedBy=timers.target

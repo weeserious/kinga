@@ -81,7 +81,7 @@ func Open(path string) (*Store, error) {
 		return nil, err
 	}
 	db.SetMaxOpenConns(1) // one writer; queueing here beats "database is locked"
-	if _, err := db.Exec(schema + triageSchema); err != nil {
+	if _, err := db.Exec(schema + triageSchema + blockSchema); err != nil {
 		db.Close()
 		return nil, err
 	}
@@ -315,6 +315,9 @@ func (s *Store) Prune(ctx context.Context, now time.Time, keep time.Duration) er
 		return err
 	}
 	if _, err := s.db.ExecContext(ctx, `DELETE FROM triage_log WHERE at < ?`, cut); err != nil {
+		return err
+	}
+	if _, err := s.db.ExecContext(ctx, `DELETE FROM blocks WHERE until < ? AND edge_id = ''`, cut); err != nil {
 		return err
 	}
 	_, err := s.db.ExecContext(ctx, `DELETE FROM hourly WHERE hour < ?`, cut)
