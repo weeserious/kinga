@@ -170,7 +170,7 @@ blocks are only recorded and shown, which is a safe way to watch what it would d
 
 - Attacking addresses are cut to their network: `203.0.113.x`.
 - The server's own address, network card and SSH key fingerprints are removed from every
-  log line shown. Cloudflare hides the server's IP; the dashboard shouldn't undo that.
+  log line shown. Cloudflare hides the server's IP, so the dashboard keeps it hidden too.
 - Rules about the owner's own activity (logins, new accounts) are marked `private`:
   their incidents show as "owner (hidden)", with no address and no log lines.
 - Traefik's access log, which has every visitor's IP, is kept out of Loki, because
