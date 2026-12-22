@@ -274,15 +274,15 @@ func ago(now func() time.Time) func(time.Time) string {
 func sevClass(s rules.Severity) string {
 	switch s {
 	case rules.Critical:
-		return "bg-red-700 text-white"
+		return "sev-critical"
 	case rules.High:
-		return "bg-red-100 text-red-800"
+		return "sev-high"
 	case rules.Medium:
-		return "bg-amber-100 text-amber-800"
+		return "sev-medium"
 	case rules.Low:
-		return "bg-sky-100 text-sky-800"
+		return "sev-low"
 	}
-	return "bg-slate-100 text-slate-600"
+	return "sev-info"
 }
 
 func num(n int) string {

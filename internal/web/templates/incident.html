@@ -1,64 +1,76 @@
 {{define "content"}}
-{{with .Incident}}
-<p class="text-sm"><a class="text-teal underline" href="/">← all incidents</a></p>
-<div class="mt-3 flex flex-wrap items-center gap-3">
-  <h1 class="text-2xl font-extrabold text-navy">Incident {{.ID}}</h1>
-  <span class="px-2 py-0.5 text-xs font-bold {{sevClass .Severity}}">{{.Severity}}</span>
-</div>
-<dl class="mt-4 grid grid-cols-2 gap-3 text-sm md:grid-cols-4">
-  <div class="border border-line bg-white p-3"><dt class="text-xs uppercase text-muted">Source</dt>
-    <dd class="mt-1 font-mono">{{if .Private}}owner (hidden){{else}}{{if .Country}}{{.Country}} · {{end}}{{if .IP}}{{maskIP .IP}}{{else}}{{.Key}}{{end}}{{end}}</dd></div>
-  <div class="border border-line bg-white p-3"><dt class="text-xs uppercase text-muted">First seen</dt><dd class="mt-1">{{when .First}}</dd></div>
-  <div class="border border-line bg-white p-3"><dt class="text-xs uppercase text-muted">Last seen</dt><dd class="mt-1">{{when .Last}}</dd></div>
-  <div class="border border-line bg-white p-3"><dt class="text-xs uppercase text-muted">Log events</dt><dd class="mt-1 font-mono">{{num .Events}}</dd></div>
-</dl>
-{{end}}
-{{with .Block}}
-<p class="mt-3 inline-block border border-line bg-white px-3 py-2 text-sm">
-  {{if eq $.BlockState "active"}}<span class="bg-slate-800 px-2 py-0.5 text-xs font-bold text-white">blocked</span> until {{when .Until}}
-  {{else if eq $.BlockState "lifted"}}<span class="bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-700">block lifted</span> {{when .Lifted}}
-  {{else}}<span class="bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-700">block ended</span> {{when .Until}}{{end}}
-  · blocked {{when .At}}
-</p>
-{{end}}
-
-{{with .Summary}}
-<section class="mt-6 border border-line bg-white p-4">
-  <div class="flex flex-wrap items-center gap-2">
-    <h2 class="text-lg font-extrabold text-navy">AI summary</h2>
-    <span class="bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-700">{{$.Goal}}</span>
-    <span class="px-2 py-0.5 text-xs font-bold {{if eq .Worked "yes"}}bg-red-100 text-red-800{{else if eq .Worked "unclear"}}bg-amber-100 text-amber-800{{else}}bg-emerald-100 text-emerald-800{{end}}">worked: {{.Worked}}</span>
-  </div>
-  <p class="mt-2 text-sm">{{.Summary}}</p>
-  <p class="mt-1 text-sm text-muted">{{.WorkedReason}}</p>
-  <ul class="mt-2 list-disc pl-5 text-sm">{{range .NextSteps}}<li>{{.}}</li>{{end}}</ul>
-  <p class="mt-3 text-xs text-muted">{{$.Triage.Model}} · {{when $.Triage.At}}</p>
-</section>
-{{end}}
-
-<h2 class="mt-8 text-lg font-extrabold text-navy">Timeline</h2>
-<ol class="mt-3 space-y-3">
-{{$private := .Incident.Private}}
-{{range .Detections}}
-  <li class="border border-line bg-white p-4">
-    {{with rule .RuleID}}
-    <div class="flex flex-wrap items-center gap-2">
-      <span class="px-2 py-0.5 text-xs font-bold {{sevClass .Severity}}">{{.Severity}}</span>
-      <a class="font-bold text-navy hover:underline" href="/rules#{{.ID}}">{{.Title}}</a>
-      <a class="font-mono text-xs text-teal underline" href="{{.Attack.URL}}">{{.Attack.Technique}}</a>
-      <span class="text-xs text-muted">{{.Attack.Tactic}}</span>
+<div class="page-head">
+  <div class="container">
+    <a class="back" href="/">&larr; all incidents</a>
+    <div class="d-flex flex-wrap align-items-center">
+      <h1 class="mr-3">Incident {{.Incident.ID}}</h1>
+      <span class="sev {{sevClass .Incident.Severity}}">{{.Incident.Severity}}</span>
     </div>
-    {{else}}<p class="font-bold">{{.RuleID}}</p>{{end}}
-    <p class="mt-1 text-xs text-muted">{{when .First}} – {{when .Last}} · fired {{num .Hits}}× · {{num .Events}} log events</p>
-    {{if and .Samples (not $private)}}
-    <details class="mt-2">
-      <summary class="cursor-pointer text-xs text-teal">Evidence ({{len .Samples}} log lines)</summary>
-      <pre class="mt-2 overflow-x-auto whitespace-pre-wrap break-all bg-slate-900 p-3 text-xs text-slate-100">{{range .Samples}}{{evidence .}}
+  </div>
+</div>
+<div class="page-body">
+<div class="container">
+  {{with .Incident}}
+  <div class="card">
+    <div class="facts">
+      <div><small>Source</small><b class="mono">{{if .Private}}owner (hidden){{else}}{{if .Country}}{{.Country}} · {{end}}{{if .IP}}{{maskIP .IP}}{{else}}{{.Key}}{{end}}{{end}}</b></div>
+      <div><small>First seen</small><b>{{when .First}}</b></div>
+      <div><small>Last seen</small><b>{{when .Last}}</b></div>
+      <div><small>Log events</small><b class="mono">{{num .Events}}</b></div>
+      {{with $.Block}}
+      <div><small>Block</small><b>
+        {{if eq $.BlockState "active"}}<span class="tag tag-dark">blocked</span> until {{when .Until}}
+        {{else if eq $.BlockState "lifted"}}<span class="tag tag-grey">block lifted</span> {{when .Lifted}}
+        {{else}}<span class="tag tag-grey">block ended</span> {{when .Until}}{{end}}
+      </b><span class="meta d-block">blocked {{when .At}}</span></div>
+      {{end}}
+    </div>
+  </div>
+  {{end}}
+
+  {{with .Summary}}
+  <div class="card summary-card">
+    <div class="card-header d-flex flex-wrap align-items-center">
+      <span class="mr-2">AI summary</span>
+      <span class="tag tag-grey mr-2">{{$.Goal}}</span>
+      <span class="tag {{if eq .Worked "yes"}}tag-bad{{else if eq .Worked "unclear"}}tag-warn{{else}}tag-good{{end}}">worked: {{.Worked}}</span>
+    </div>
+    <div class="card-body">
+      <p class="mb-1">{{.Summary}}</p>
+      <p class="text-muted mb-2">{{.WorkedReason}}</p>
+      <ul class="mb-2 pl-4">{{range .NextSteps}}<li>{{.}}</li>{{end}}</ul>
+      <p class="meta mb-0">{{$.Triage.Model}} · {{when $.Triage.At}}</p>
+    </div>
+  </div>
+  {{end}}
+
+  <h2 class="h5 font-weight-bold mt-4 mb-3">Timeline</h2>
+  <ol class="timeline">
+  {{$private := .Incident.Private}}
+  {{range .Detections}}
+    <li>
+      <div class="card"><div class="card-body">
+        {{with rule .RuleID}}
+        <div class="d-flex flex-wrap align-items-center">
+          <span class="sev {{sevClass .Severity}} mr-2">{{.Severity}}</span>
+          <a class="title mr-2" href="/rules#{{.ID}}">{{.Title}}</a>
+          <a class="technique mr-2" href="{{.Attack.URL}}">{{.Attack.Technique}}</a>
+          <span class="tactic">{{.Attack.Tactic}}</span>
+        </div>
+        {{else}}<p class="title mb-0">{{.RuleID}}</p>{{end}}
+        <p class="meta mb-0">{{when .First}} – {{when .Last}} · fired {{num .Hits}}× · {{num .Events}} log events</p>
+        {{if and .Samples (not $private)}}
+        <details>
+          <summary>Evidence ({{len .Samples}} log lines)</summary>
+          <pre class="evidence">{{range .Samples}}{{evidence .}}
 {{end}}</pre>
-    </details>
-    {{end}}
-  </li>
-{{end}}
-</ol>
-{{if .Incident.Private}}<p class="mt-4 text-sm text-muted">This incident is about the server owner's own activity, so its addresses and log lines aren't shown.</p>{{end}}
+        </details>
+        {{end}}
+      </div></div>
+    </li>
+  {{end}}
+  </ol>
+  {{if .Incident.Private}}<p class="text-muted mt-3">This incident is about the server owner's own activity, so its addresses and log lines aren't shown.</p>{{end}}
+</div>
+</div>
 {{end}}

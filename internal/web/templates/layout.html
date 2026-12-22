@@ -5,26 +5,121 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{if .Title}}{{.Title}} · {{end}}Kinga · security monitoring</title>
 <meta name="description" content="Live security monitoring for the elkardev.co.ke server: attacks seen, rules that caught them, MITRE ATT&CK mapping.">
-<script src="https://cdn.tailwindcss.com"></script>
-<script>tailwind.config = { theme: { extend: { colors: { navy: '#1e3a5f', teal: '#0f766e', paper: '#f8fafc', line: '#e2e8f0', muted: '#64748b' } } } }</script>
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito:400,600,700,800&display=swap">
+<style>
+  :root { --navy: #1b2b45; --navy-2: #24395b; --red: #d64045; --red-dark: #b8343a; --ink: #22293a; --muted: #6d7689;
+          --line: #e2e6ee; --bg: #f2f4f8; }
+  body { font-family: "Nunito", -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink);
+         display: flex; flex-direction: column; min-height: 100vh; }
+  a { color: var(--navy-2); }
+  a:hover { color: var(--red); }
+  .mono { font-family: SFMono-Regular, Menlo, Consolas, monospace; }
+  .navbar { background: #fff; box-shadow: 0 2px 4px rgba(27, 43, 69, .08); padding-top: .9rem; padding-bottom: .9rem; position: relative; z-index: 2; }
+  .navbar > .container { padding-left: 15px; padding-right: 15px; }
+  .navbar-brand { font-weight: 800; color: var(--ink) !important; display: flex; align-items: center; white-space: nowrap; letter-spacing: .02em; }
+  .navbar-brand small { color: var(--muted); font-weight: 600; letter-spacing: 0; margin-left: .4rem; }
+  .brand-mark { display: inline-flex; width: 32px; height: 32px; border-radius: 6px; background: var(--red); color: #fff;
+                align-items: center; justify-content: center; font-weight: 800; font-size: 1.05rem; margin-right: .6rem; }
+  .nav-main .nav-link { color: var(--ink); font-weight: 600; padding: .4rem .8rem !important; border-bottom: 3px solid transparent; }
+  .nav-main .nav-link:hover { color: var(--red); }
+  .nav-main .nav-link.active { color: var(--navy); border-bottom-color: var(--red); }
+  .page-head { position: relative; background: var(--navy) url("https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=1800&q=60&auto=format&fit=crop") center 40% / cover;
+               color: #fff; padding: 2.4rem 0 5rem; }
+  .page-head:before { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+                      background: linear-gradient(100deg, rgba(27, 43, 69, .97) 30%, rgba(27, 43, 69, .78)); }
+  .page-head .container { position: relative; }
+  .page-head h1 { font-weight: 800; font-size: 1.9rem; margin: 0; }
+  .page-head .lead { color: #c9d3e3; font-size: 1rem; max-width: 46rem; margin: .6rem 0 0; }
+  .page-head .back { color: #c9d3e3; font-weight: 700; display: inline-block; margin-bottom: .5rem; }
+  .page-head .back:hover { color: #fff; }
+  .page-body { position: relative; margin-top: -3rem; flex: 1 0 auto; padding-bottom: 2.5rem; }
+  .card { border: 0; border-radius: 6px; box-shadow: 0 2px 6px rgba(27, 43, 69, .08); margin-bottom: 1.5rem; }
+  .card-header { background: #fff; border-bottom: 1px solid var(--line); font-weight: 800; padding: 1rem 1.25rem; }
+  .card-header small { color: var(--muted); font-weight: 600; font-size: .85rem; }
+  .stat { background: #fff; border-radius: 6px; box-shadow: 0 2px 6px rgba(27, 43, 69, .08); padding: 1rem 1.2rem;
+          border-top: 4px solid var(--navy-2); margin-bottom: 1.5rem; height: calc(100% - 1.5rem); }
+  .stat small { display: block; color: var(--muted); font-weight: 700; text-transform: uppercase; font-size: .72rem; letter-spacing: .05em; }
+  .stat b { display: block; font-size: 1.9rem; font-weight: 800; line-height: 1.2; color: var(--navy); margin-top: .2rem; }
+  .stat.hot { border-top-color: var(--red); }
+  .stat.hot b { color: var(--red); }
+  .stat.cool { border-top-color: #8a96ab; }
+  .table { margin-bottom: 0; font-size: .93rem; }
+  .table thead th { border-top: 0; border-bottom: 1px solid var(--line); color: var(--muted); font-size: .74rem; background: #f8f9fc;
+                    text-transform: uppercase; letter-spacing: .05em; font-weight: 700; padding: .7rem 1rem; white-space: nowrap; }
+  .table td { border-top: 1px solid var(--line); padding: .75rem 1rem; vertical-align: top; }
+  .table-hover tbody tr:hover { background: #f6f8fb; }
+  .nowrap { white-space: nowrap; }
+  .id-link { font-weight: 800; }
+  .sev { display: inline-block; border-radius: 3px; padding: .18rem .5rem; font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+  .sev-critical { background: var(--red); color: #fff; }
+  .sev-high { background: #fde3e3; color: #a92d32; }
+  .sev-medium { background: #fdf0d5; color: #8a5a00; }
+  .sev-low { background: #dfeefc; color: #1d5b94; }
+  .sev-info { background: #eceff4; color: #556075; }
+  .tag { display: inline-block; border-radius: 3px; padding: .18rem .5rem; font-size: .72rem; font-weight: 800; white-space: nowrap; }
+  .tag-dark { background: var(--navy); color: #fff; }
+  .tag-grey { background: #eceff4; color: #4b5568; }
+  .tag-good { background: #dcf3e6; color: #1d6b3f; }
+  .tag-warn { background: #fdf0d5; color: #8a5a00; }
+  .tag-bad { background: #fde3e3; color: #a92d32; }
+  .technique { font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: .8rem; color: var(--red-dark); }
+  .tactic { color: var(--muted); font-size: .82rem; }
+  .chart { display: block; width: 100%; height: 90px; }
+  .list-rows { list-style: none; padding: 0; margin: 0; }
+  .list-rows li { display: flex; justify-content: space-between; padding: .55rem 1.25rem; border-top: 1px solid var(--line); }
+  .list-rows li:first-child { border-top: 0; }
+  .list-rows .n { font-family: SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; }
+  .empty { color: var(--muted); padding: 1.25rem; margin: 0; }
+  .facts { display: flex; flex-wrap: wrap; }
+  .facts div { padding: 1rem 1.5rem; border-right: 1px solid var(--line); }
+  .facts div:last-child { border-right: 0; }
+  .facts small { display: block; color: var(--muted); font-weight: 700; text-transform: uppercase; font-size: .72rem; letter-spacing: .05em; }
+  .facts b { font-size: 1.05rem; font-weight: 800; }
+  .timeline { list-style: none; padding: 0; margin: 0; position: relative; }
+  .timeline:before { content: ""; position: absolute; left: 9px; top: 6px; bottom: 6px; width: 2px; background: #d3d9e4; }
+  .timeline > li { position: relative; padding-left: 2.2rem; margin-bottom: 1rem; }
+  .timeline > li:before { content: ""; position: absolute; left: 3px; top: 1.3rem; width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid var(--red); }
+  .timeline .card { margin-bottom: 0; }
+  .timeline .title { font-weight: 800; color: var(--navy); }
+  .meta { color: var(--muted); font-size: .85rem; margin-top: .3rem; }
+  details summary { cursor: pointer; color: var(--navy-2); font-weight: 700; font-size: .85rem; margin-top: .6rem; }
+  pre.evidence { background: #16202f; color: #dbe3ef; padding: .9rem 1rem; border-radius: 4px; font-size: .78rem; white-space: pre-wrap;
+                 word-break: break-all; margin: .6rem 0 0; }
+  .summary-card { border-left: 5px solid var(--navy-2); }
+  .tactics { display: flex; flex-wrap: wrap; }
+  .tactics span { background: #fff; border-radius: 3px; box-shadow: 0 1px 3px rgba(27, 43, 69, .1); padding: .3rem .7rem; margin: 0 .5rem .5rem 0; font-weight: 700; font-size: .85rem; }
+  .tactics span b { color: var(--red); margin-left: .3rem; }
+  .rule-file { font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: .78rem; color: var(--muted); }
+  .hits { font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: .8rem; color: var(--muted); white-space: nowrap; }
+  footer { background: #141f33; color: #97a3b8; padding: 1.3rem 0; font-size: .85rem; }
+  footer a { color: #fff; }
+  footer a:hover { color: #ff9a9d; }
+  @media (max-width: 767.98px) {
+    .page-head h1 { font-size: 1.5rem; }
+    .facts div { border-right: 0; padding: .6rem 1.25rem; }
+    .navbar-brand small { display: none; }
+    .nav-main .nav-link { padding: .4rem .5rem !important; }
+  }
+</style>
 </head>
-<body class="bg-paper text-slate-800">
-<header class="bg-navy text-white">
-  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-4">
-    <a href="/" class="text-lg font-extrabold tracking-wide">KINGA <span class="font-normal text-slate-300">· security monitoring</span></a>
-    <nav class="flex gap-5 text-sm">
-      <a href="/" class="hover:underline">Incidents</a>
-      <a href="/rules" class="hover:underline">Rules</a>
-      {{if .Repo}}<a href="{{.Repo}}" class="hover:underline">Code</a>{{end}}
-    </nav>
+<body>
+<nav class="navbar navbar-expand navbar-light">
+  <div class="container">
+    <a href="/" class="navbar-brand"><span class="brand-mark">K</span>KINGA<small>security monitoring</small></a>
+    <ul class="navbar-nav nav-main ml-auto">
+      <li class="nav-item"><a href="/" class="nav-link{{if ne .Title "Rules"}} active{{end}}">Incidents</a></li>
+      <li class="nav-item"><a href="/rules" class="nav-link{{if eq .Title "Rules"}} active{{end}}">Rules</a></li>
+      {{if .Repo}}<li class="nav-item"><a href="{{.Repo}}" class="nav-link">Code</a></li>{{end}}
+    </ul>
   </div>
-</header>
-<main class="mx-auto max-w-6xl px-5 py-8">
+</nav>
 {{template "content" .}}
-</main>
-<footer class="mx-auto max-w-6xl px-5 pb-10 text-xs text-muted">
-  Addresses are cut to their network (x) and the server's own details are hidden. Times are {{zone}}.
-  Country data: <a class="underline" href="https://db-ip.com">IP Geolocation by DB-IP</a>.
+<footer>
+  <div class="container">
+    Addresses are cut to their network (x) and the server's own details are hidden. Times are {{zone}}.
+    Country data: <a href="https://db-ip.com">IP Geolocation by DB-IP</a>.
+  </div>
 </footer>
 </body>
 </html>{{end}}
