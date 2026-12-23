@@ -1,3 +1,4 @@
 # source: web
 {"ClientHost": "172.70.1.10", "RequestHost": "portfolio.example.org", "RequestMethod": "GET", "RequestPath": "/.env", "DownstreamStatus": 404, "RouterName": "apps-portfolio@kubernetes", "StartUTC": "2026-12-01T10:00:00Z", "request_User-Agent": "Mozilla/5.0", "request_Cf-Connecting-Ip": "203.0.113.50"}
 {"ClientHost": "172.70.1.10", "RequestHost": "portfolio.example.org", "RequestMethod": "GET", "RequestPath": "/.git/HEAD", "DownstreamStatus": 403, "RouterName": "apps-portfolio@kubernetes", "StartUTC": "2026-12-01T10:00:01Z", "request_User-Agent": "Mozilla/5.0", "request_Cf-Connecting-Ip": "203.0.113.50"}
+{"ClientHost": "172.70.1.10", "RequestHost": "deploy.example.org", "RequestMethod": "GET", "RequestPath": "/.env", "DownstreamStatus": 200, "RouterName": "websecure-argocd-argocd-deploy-example-org@kubernetes", "StartUTC": "2026-12-01T10:00:02Z", "request_User-Agent": "Mozilla/5.0", "request_Cf-Connecting-Ip": "203.0.113.50"}
